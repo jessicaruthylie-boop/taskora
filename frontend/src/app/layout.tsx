@@ -6,5 +6,12 @@ import "./globals.css";
 export const metadata = { title: "Taskora" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en" className={GeistSans.variable}><body><Ambient/>{children}</body></html>;
+  return (
+    <html lang="en" className={GeistSans.variable}>
+      <body>
+        <Ambient />
+        {children}
+      </body>
+    </html>
+  );
 }
