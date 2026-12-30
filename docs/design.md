@@ -1,6 +1,6 @@
-# Taskora design proposal
+# Taskora design
 
-Part 02 · Awaiting review · [Responsive wireframes](wireframes.html) · [Editable ERD](taskora.drawio) · [Acceptance criteria](context.md)
+Part 02 · Design baseline · [Responsive wireframes](wireframes.html) · [Editable ERD](taskora.drawio) · [Acceptance criteria](context.md)
 
 ## Screen map and flows
 
@@ -8,8 +8,8 @@ Use English interface copy for review. The brief leaves this choice open. A shar
 
 - / redirects to /tasks. Check the session before rendering private data. If absent, open /login. A signed-in visitor to /login returns to /tasks.
 - /login → labeled email and password → Sign in → /tasks. Allow paste and password managers. Keep the email on failure. Show “Email or password is incorrect” for invalid credentials.
-- /tasks → All tasks, newest ID first. The header contains the Taskora wordmark and an account menu with Sign out. Show the title, description preview, status selector, assignee name, deadline and actions for each task. Open the title to see full text in the edit dialog.
-- New task → default Todo → fill all fields → Create task. Title or row menu → Edit → prefilled form → Save changes. Load users on opening. If loading fails, retain input, disable save and offer Retry. If empty, explain that an account must be seeded.
+- /tasks → All tasks, newest ID first. The header contains the Taskora wordmark and an account menu with Sign out. Show the title, description preview, status selector, assignee name, deadline and actions for each task. Open the title to view full details.
+- New task → default Todo → fill all fields → Create task. Details or row menu → Edit → prefilled form → Save changes. Load users on opening. If loading fails, retain input, disable save and offer Retry. If empty, explain that an account must be seeded.
 - Select a status → lock that control during PATCH → replace the row with the server result. On failure keep the prior status and announce the error.
 - Row menu → Delete → confirmation with title and ID to distinguish duplicates → Cancel (default focus) or Delete task. Remove only after success. On a stale 404 refresh the list and explain that the task no longer exists.
 - Show “Loading tasks…” while fetching, “No tasks yet” when empty, and “Couldn't load tasks” with Retry on failure. Keep New task available in the empty state. Preserve form values on validation errors. Disable duplicate submission and announce success in a polite live region.
@@ -73,72 +73,52 @@ Part 06 checks:
 - Check normal text contrast of at least 4.5:1 and focus and essential control contrast of at least 3:1 at peak lighting. Test reduced motion, switching input modes, resizing and scrolling.
 - Profile a long task list and repeated dialog opens. Check for duplicate listeners, pointer-driven React renders, idle frame loops and excessive repainting. Simplify grid and surface effects first if needed.
 
-## System and session
+## Responsive wireframes
 
-Browser (Next.js) → same-origin /api route forwarded to FastAPI → SQLAlchemy → PostgreSQL. Alembic manages schema changes. The forwarding layer preserves cookies and responses. FastAPI owns validation, authentication and business rules. No direct browser database access.
+The top bar keeps the single workspace one click away. Light the upper left with wine, upper right with gold and lower right with green. Keep forms opaque. On mobile use 16 px gutters and full-width form controls. Keep the action footer reachable with the software keyboard open.
 
-1. POST login with email and password. Verify the stored hash. Issue a signed JWT with user ID as sub and a proposed 30-minute expiry. Send it only in a host-only HttpOnly, SameSite=Lax cookie named taskora_session, Path=/api, Secure over HTTPS. Allow HTTP only for local development. This keeps tokens out of browser JavaScript and supports refresh.
-2. Validate signature with a fixed algorithm, expiry and user on every protected call. Check the configured Origin on browser mutations including login and logout. Reject foreign origins and cross-site requests. Require JSON on body-bearing writes. Document trusted Origin and cookie handling in Postman.
-3. GET /auth/me restores the current user. On protected 401 clear private client state and prompt for login. Treat network failures separately and offer Retry.
-4. Logout expires the same cookie and clears cached data. No refresh tokens or server revocation list in the MVP. A copied token remains usable until expiry.
+```text
+Screen       Desktop                                      Mobile
+Login        Centered 400 px panel                        Single column
+             Taskora / Less Noise. More Focus.             Taskora / tagline
+             Email / Password [Show] / [Sign in]           Email / Password [Show] / [Sign in]
+Workspace    Taskora                        Account v     Taskora       Account v
+             All tasks                     [+ New task]   Tasks        [+ New task]
+             Title + preview | Status v | User | Due | …  Title / preview       …
+                                                          Status v / User / Due
+Create       New task                       [Close]       New task        [Close]
+             Title / Description                          Title / Description
+             Status v | Deadline / Assignee v             Status v / Due / Assignee v
+             [Cancel] [Create task]                       [Cancel] [Create task]
+Edit         Edit task / same fields, prefilled           Same stacked editor
+             [Cancel] [Save changes]                      [Cancel] [Save changes]
+Details      Title / full description / status            Title / full description
+             Assignee / deadline / [Close] [Edit]         Status / User / Due / [Edit]
+Delete       Delete “Title” (#ID)? / irreversible         Same compact alert
+             [Cancel] [Delete task]                       [Cancel] [Delete task]
+AI (bonus)   Right drawer / answer / question [Send]      Full screen with [Close]
+```
 
-## Data model
+Use the title to open read-only details and Edit to switch the same dialog to editing. Use a labeled Show password toggle with an announced pressed state. Pending login reads “Signing in…” and prevents repeat submission. Use a white primary button, outlined Cancel and red Delete. Pair each status label with an empty, half-filled or checked circle. Keep forms and menus opaque, with a thin divider, 16 px icons and 24 px panel padding on desktop. Search, filters and the AI panel remain optional.
+
+## User flows
 
 ```mermaid
-erDiagram
-    users ||--o{ tasks : assigned
-    users {
-        integer id PK
-        text name
-        text email UK
-        text password_hash
-    }
-    tasks {
-        integer id PK
-        text title
-        text description
-        text status
-        date deadline
-        integer assignee_id FK
-    }
+flowchart TD
+  L[Login] --> A{Credentials valid?}
+  A -->|No| E[Explain error and retry] --> L
+  A -->|Yes| T[Load all tasks]
+  T --> V[Open task details]
+  T --> N[New task] --> F[Load users and fill editor]
+  V --> U[Edit task] --> F
+  F --> C{Valid fields?}
+  C -->|No| F
+  C -->|Yes| W[POST new or PATCH existing] --> T
+  T --> S[Select status] --> P[PATCH status only] --> T
+  T --> D{Confirm deletion?}
+  D -->|Cancel| T
+  D -->|Delete| X[DELETE task] --> T
+  T --> O[Account menu sign out] --> B[Expire cookie and clear cache] --> L
 ```
 
-All columns are required. IDs are generated identities. Store normalized lowercase email with a unique constraint. Enforce nonblank trimmed titles and descriptions, and a status check for todo (default), in_progress or done. Allow duplicate titles. Index tasks.assignee_id, referencing users.id with ON DELETE RESTRICT. One user may have zero or many tasks. Each task has one user. Join users when reading tasks to avoid a separate query per row. Preserve calendar dates without UTC conversion. See [business rules](context.md) for Asia/Jakarta semantics.
-
-Open taskora.drawio in diagrams.net for online review and export to PDF or PNG. Check against migrations in Part 04. The editable source is not the final submission export.
-
-## REST contract
-
-Base path /api. JSON bodies and responses except 204. All routes require the session cookie except login and idempotent logout. No password hashes in responses.
-
-| Method and path | Request | Success |
-| --- | --- | --- |
-| POST /auth/login | email, password | 200 User and Set-Cookie |
-| GET /auth/me | — | 200 User |
-| POST /auth/logout | — | 204 and expired cookie |
-| GET /users | — | 200 User array ordered by name then ID |
-| GET /tasks | — | 200 Task array ordered by descending ID, including [] |
-| GET /tasks/{id} | — | 200 Task |
-| POST /tasks | Task input | 201 Task |
-| PATCH /tasks/{id} | One or more input fields | 200 updated Task |
-| DELETE /tasks/{id} | — | 204 empty |
-
-Task input example. Status may be omitted on create to use Todo. PATCH preserves omitted fields and rejects null, unknown fields and empty objects. A status-only change sends just the status field.
-
-```json
-{"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2027-01-15","assignee_id":2}
-```
-
-Task response example. The nested assignee is also the User shape. Use its id to preselect the editor value.
-
-```json
-{"id":18,"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2027-01-15","assignee":{"id":2,"name":"Ayu Putri"}}
-```
-
-Return 401 for invalid credentials or sessions, 403 for rejected origins, 404 for missing tasks, 422 for invalid input including unknown assignee, and 500 for unexpected failures without internal details. Roll back failed writes. Use a message and optional field map.
-
-```json
-{"message":"Check the highlighted fields.","fields":{"assignee_id":"Select an existing user."}}
-```
-
-Test authentication against AC-01–05, tasks against AC-06–15, assignment against AC-16–20 and quality against AC-21–27. Document each route in Postman during Part 05.
+See [architecture](architecture.md), [database](database.md) and [API contract](api.md).

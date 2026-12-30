@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 02 is awaiting design review. Part 03 has not started.**
+**Part 02 is complete. Part 03 requires explicit approval.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -21,7 +21,7 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 02 — System & UI/UX Design
 
-**Awaiting Review** · [Specification](design.md) · [Wireframes](wireframes.html)
+**Completed** · [Specification](design.md) · [Wireframes](wireframes.html)
 
 - [x] Read and apply UI UX Pro Max.
 - [x] Define visual identity, design tokens, and typography.
@@ -29,9 +29,10 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 - [x] Create responsive wireframes and plan accessibility.
 - [x] Design system architecture and authentication flow.
 - [x] Design database relationships and prepare the [editable ERD](taskora.drawio).
-- [ ] Review the ERD in the online diagram editor.
+- [x] Review the [ERD](taskora-erd.png) in diagrams.net.
 - [x] Define the API contract.
-- [ ] Obtain design approval.
+- [x] Confirm Retro Ambient Minimalism — Vintage Warm and the [cursor interaction specification](design.md#global-cursor-reactive-ambient-ui). Implementation and testing belong to Part 06.
+- [x] Finalize the approved design and complete the [architecture](architecture.md), [database](database.md) and [API](api.md) references after ERD review.
 
 ## Part 03 — Project Initialization
 
