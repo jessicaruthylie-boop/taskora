@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Dialog, DropdownMenu as Menu } from "radix-ui";
+import { CalendarDays, Check, ChevronDown, CircleCheck, CircleDashed, CircleDot, Ellipsis, ListFilter, LogOut, Pencil, Search, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Brand, Button, NewTask } from "@/components/ui";
+import { examples, people, statuses, storageKey, type Status, type Task } from "@/lib/demo";
+
+const icons = [CircleDashed, CircleDot, CircleCheck];
+function Avatar({name}:{name:string}) {
+  return <span aria-hidden className={"avatar a"+people.indexOf(name)}>{name.split(" ").map(n=>n[0]).join("")}</span>;
+}
+
+function Dropdown({label, trigger, children}:{label:string;trigger:React.ReactNode;children:React.ReactNode}) {
+  return <Menu.Root>
+    <Menu.Trigger aria-label={label} className="trigger lit">{trigger}</Menu.Trigger>
+    <Menu.Portal><Menu.Content className="popup lit" sideOffset={5} align="end" collisionPadding={12}>{children}</Menu.Content></Menu.Portal>
+  </Menu.Root>;
+}
+
+function Badge({value}:{value:Status}) {
+  const index = statuses.indexOf(value);
+  const Icon = icons[index];
+  return <span className={"badge s"+index}><Icon size={15}/>{value}</span>;
+}
+
+type Mode = "new"|"edit"|"details"|"delete";
+type View = {mode:Mode; task?:Task};
+
+export default function Workspace() {
+  const router = useRouter();
+  const [items,setItems] = useState<Task[]>();
+  const [query,search] = useState("");
+  const [filter,setFilter] = useState<Status|"All">("All");
+  const [view,setView] = useState<View>();
+  const [error,setError] = useState("");
+  const [message,announce] = useState("");
+  const [loadError,setLoadError] = useState(false);
+  const focus = useRef<HTMLElement|null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const selected = view?.task;
+  const mode = view?.mode;
+
+  useEffect(()=>{
+    const timer = setTimeout(()=>{
+      try {
+        const saved = localStorage.getItem(storageKey);
+        setItems(saved ? JSON.parse(saved) : examples());
+      } catch { setLoadError(true); }
+    },0);
+    return ()=>clearTimeout(timer);
+  },[]);
+
+  function open(mode:Mode,task?:Task) {
+    if (!view) focus.current = document.activeElement as HTMLElement;
+    setError("");
+    setView({mode,task});
+  }
+
+  function save(next:Task[], notice:string) {
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+    catch { setError("Could not save. Allow browser storage and try again."); return; }
+    setItems(next);
+    setView(undefined);
+    setError("");
+    announce(notice);
+  }
+
+  const tasks = items || [];
+  const results = tasks.filter(t=>(filter==="All"||filter===t.status) &&
+    [t.title,t.description,t.assignee].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const completed = tasks.filter(t=>t.status==="Done").length;
+  function reset(){ search("");setFilter("All"); }
+  function menuAction(mode:Mode,t:Task){
+    requestAnimationFrame(()=>open(mode,t));
+  }
+  return <>
+    <a className="skip" href="#workspace">Skip to tasks</a>
+    <header><div className="wrap flex items-center justify-between">
+      <Brand/>
+      <Dropdown label="Account menu" trigger={<><Avatar name={people[0]}/><span className="account">Ayu Putri</span><ChevronDown size={15}/></>}>
+        <Menu.Label>Local demo · Ayu Putri</Menu.Label>
+        <Menu.Item onSelect={()=>router.replace("/login")}><LogOut/>Sign out</Menu.Item>
+      </Dropdown>
+    </div></header>
+    <main id="workspace" className="wrap workspace">
+      <div className="heading">
+        <div><h1 tabIndex={-1} ref={title}>All tasks</h1>
+          <div className="progress"><span><i style={{width:(completed/(tasks.length||1)*100)+"%"}}/></span>{completed} of {tasks.length} completed</div>
+        </div>
+        <NewTask open={()=>open("new")}/>
+      </div>
+      <div className="tools">
+        <div className="search lit"><Search size={17}/><input type="search" aria-label="Search tasks" placeholder="Search tasks…" value={query} onChange={e=>search(e.target.value)}/></div>
+        <Dropdown label={"Filter status: "+filter} trigger={<><ListFilter size={17}/>{filter==="All"?"Status":filter}<ChevronDown size={14}/></>}>
+          {(["All",...statuses] as const).map(s=><Menu.Item key={s} onSelect={()=>setFilter(s)}>{s==="All"?"All statuses":s}{filter===s&&<Check/>}</Menu.Item>)}
+        </Dropdown>
+      </div>
+      <div className="panel tablebox lit">
+        <div className="record labels" aria-hidden><span>Task</span><span>Status</span><span>Assignee</span><span>Deadline</span></div>
+        {loadError ? <div role="alert" className="empty">Could not load tasks. <button onClick={()=>location.reload()}>Retry</button></div> :
+          !items ? <div className="empty" role="status">Loading tasks…</div> :
+          !results.length ? <div className="empty">{tasks.length ? <>No matching tasks. <button onClick={reset}>Clear filters</button></>:"No tasks yet. Select New task to get started."}</div> :
+          results.map(t=><article key={t.id} className="record lit">
+            <button className="tasktext" onClick={()=>open("details",t)}><strong>{t.title}</strong><span>{t.description}</span></button>
+            <Dropdown label={"Change status for "+t.title+" #"+t.id} trigger={<Badge value={t.status}/>}>
+              {statuses.map(s=><Menu.Item key={s} onSelect={()=>save(tasks.map(v=>v.id===t.id?{...v,status:s}:v),t.title+" is now "+s)}><Badge value={s}/>{s===t.status&&<Check/>}</Menu.Item>)}
+            </Dropdown>
+            <span className="person"><Avatar name={t.assignee}/>{t.assignee}</span>
+            <time dateTime={t.deadline}><CalendarDays size={15}/>{new Date(t.deadline+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</time>
+            <Dropdown label={"Actions for "+t.title+" #"+t.id} trigger={<Ellipsis size={19}/>}>
+              <Menu.Item onSelect={()=>menuAction("edit",t)}><Pencil/>Edit</Menu.Item>
+              <Menu.Item className="red" onSelect={()=>menuAction("delete",t)}><Trash2/>Delete</Menu.Item>
+            </Dropdown>
+          </article>)}
+      </div>
+      <div className="foot"><span role="status">{message}</span><span>Local demo</span></div>
+      {!view&&error&&<p role="alert">{error}</p>}
+    </main>
+    <Dialog.Root open={!!view} onOpenChange={value=>{if(!value){setView(undefined);setError("");}}}>
+      <Dialog.Portal><Dialog.Overlay className="overlay"/>
+        <Dialog.Content key={mode} className="panel modal lit" aria-describedby={undefined}
+          onCloseAutoFocus={e=>{e.preventDefault();(focus.current?.isConnected?focus.current:title.current)?.focus();}}>
+          <Dialog.Title>{mode==="new"?"New task":mode==="edit"?"Edit task":mode==="delete"?"Delete task?":"Task details"}</Dialog.Title>
+          {mode!=="delete"&&<Dialog.Close aria-label="Close dialog" className="icon absolute right-3 top-4"><X/></Dialog.Close>}
+          {mode==="delete"&&selected ? <>
+            <p>Permanently delete “{selected.title}” (#{selected.id})? This cannot be undone.</p>
+            <footer><Dialog.Close asChild><button className="cancel">Cancel</button></Dialog.Close>
+              <Button variant="destructive" onClick={()=>save(tasks.filter(t=>t.id!==selected.id),"Task deleted")}>Delete task</Button></footer>
+          </> : mode==="details"&&selected ? <>
+            <h3>{selected.title}</h3><p className="whitespace-pre-wrap">{selected.description}</p>
+            <div className="flex flex-wrap gap-4 items-center my-5"><Badge value={selected.status}/><span className="person"><Avatar name={selected.assignee}/>{selected.assignee}</span><time>{selected.deadline}</time></div>
+            <footer><Button variant="outline" onClick={()=>open("delete",selected)}>Delete</Button><Button onClick={()=>open("edit",selected)}>Edit task</Button></footer>
+          </> : <form onSubmit={e=>{
+            e.preventDefault();
+            const f=new FormData(e.currentTarget);
+            const value=(key:string)=>String(f.get(key)).trim();
+            const task:Task={id:selected?.id??(tasks[0]?.id??0)+1,title:value("title"),description:value("description"),status:value("status") as Status,assignee:value("assignee"),deadline:value("deadline")};
+            save(selected?tasks.map(t=>t.id===task.id?task:t):[task,...tasks],selected?"Changes saved":"Task created");
+            reset();
+          }}>
+            <label>Title<input autoFocus className="lit" name="title" required pattern=".*\S.*" title="Enter a task title" defaultValue={selected?.title}/></label>
+            <label>Description<textarea className="lit" name="description" required rows={3} defaultValue={selected?.description} onChange={e=>e.target.setCustomValidity(e.target.value.trim()?"":"Enter a description.")}/></label>
+            <div className="grid gap-4 sm:grid-cols-2"><label>Status<select className="lit" name="status" defaultValue={selected?.status}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
+              <label>Deadline<input className="lit" name="deadline" type="date" max="9999-12-31" required defaultValue={selected?.deadline}/></label></div>
+            <label>Assignee<select className="lit" name="assignee" required defaultValue={selected?.assignee??""}><option value="" disabled>Select a user</option>{people.map(n=><option key={n}>{n}</option>)}</select></label>
+            <footer><Dialog.Close className="cancel" type="button">Cancel</Dialog.Close><Button>{selected?"Save changes":"Create task"}</Button></footer>
+          </form>}
+          {error&&<p role="alert">{error}</p>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  </>;
+}
