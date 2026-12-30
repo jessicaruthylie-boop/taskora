@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 05 is complete. Part 06 requires explicit approval.**
+**Part 06 is complete in local demo mode. Part 07 requires explicit approval.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -70,14 +70,14 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 06 — Frontend Development
 
-**Pending**
+**Completed** · [Preview instructions](../README.md#frontend-preview)
 
-- [ ] Implement the design system and layouts.
-- [ ] Build login and task management screens.
-- [ ] Build task forms and status and assignee dropdowns.
-- [ ] Implement deletion confirmation.
-- [ ] Handle loading, empty, and error states.
-- [ ] Verify responsiveness and accessibility.
+- [x] Implement the design system and layouts.
+- [x] Build login and task management screens with local demo data.
+- [x] Build task forms and status and assignee dropdowns.
+- [x] Implement deletion confirmation.
+- [x] Handle loading, empty, and error states.
+- [x] Check six viewport widths, keyboard controls, focus return and reduced motion in Edge. Repeat with live API data in QA.
 
 ## Part 07 — System Integration
 
