@@ -35,7 +35,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             "password": settings.demo_password.get_secret_value(),
         })
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(set(response.json()), {"id", "name"})
+        self.assertEqual(set(response.json()), {"id", "name", "role"})
         self.assertIn("HttpOnly", response.headers["set-cookie"])
         return response.json()
 
@@ -63,8 +63,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         c = self.client
         await self.login()
         users = (await c.get("/api/users")).json()
-        self.assertTrue(all(set(u) == {"id", "name"} for u in users))
-        data = {"title": " Review ", "description": "Demo", "deadline": "2027-01-15",
+        self.assertTrue(all(set(u) == {"id", "name", "role"} for u in users))
+        data = {"title": " Review ", "description": "Demo", "deadline": "2027-01-15T12:00:00+07:00",
                 "assignee_id": users[0]["id"]}
         created = await c.post("/api/tasks", json=data)
         self.assertEqual(created.status_code, 201)
@@ -74,6 +74,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         url = f"/api/tasks/{task['id']}"
         await self.login(1)
         self.assertIn(task, (await c.get("/api/tasks")).json())
+        await self.login()
         for patch in ({}, {"status": None}, {"title": " "}, {"status": "invalid"},
                       {"deadline": "2027-02-29"}, {"assignee_id": 2147483647},
                       {"id": 5}, {"description": "\t"}, {"assignee_id": True}):

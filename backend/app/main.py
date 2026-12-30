@@ -6,13 +6,15 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import auth, tasks
+from app import auth, files, tasks, workspace
 from app.db import get_session, settings
 from app.models import Task, User
 
 app = FastAPI(title="Taskora API", version="0.1.0")
 app.include_router(auth.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
+app.include_router(workspace.router, prefix="/api")
+app.include_router(files.router, prefix="/api")
 
 
 @app.middleware("http")
@@ -21,7 +23,7 @@ async def browser_policy(request: Request, call_next):
         if (request.headers.get("origin") != settings.app_origin
                 or request.headers.get("sec-fetch-site") == "cross-site"):
             return JSONResponse({"message": "Untrusted origin."}, status_code=403)
-        if request.method in {"POST", "PATCH", "PUT"} and request.url.path != "/api/auth/logout":
+        if request.method in {"POST", "PATCH", "PUT"} and request.url.path != "/api/auth/logout" and not request.url.path.endswith("/evidence"):
             if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
                 return JSONResponse({"message": "Expected application/json."}, status_code=415)
     response = await call_next(request)

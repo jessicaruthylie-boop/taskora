@@ -1,7 +1,7 @@
 """Run against the migrated and seeded local development database."""
 
 import unittest
-from datetime import date
+from datetime import datetime, timezone
 
 from pwdlib import PasswordHash
 from sqlalchemy import select
@@ -21,7 +21,7 @@ class DatabaseTest(unittest.TestCase):
             select(User).where(User.email.in_([email for _, email in USERS])).order_by(User.email)
         ).all()
         self.assertEqual(len(self.users), len(USERS))
-        self.data = dict(title="Sample", description="Test", deadline=date.today(),
+        self.data = dict(title="Sample", description="Test", deadline=datetime.now(timezone.utc),
                          assignee_id=self.users[0].id)
 
     def test_demo_passwords(self):

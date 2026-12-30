@@ -1,22 +1,22 @@
 import re
-from datetime import date
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import (
-    BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, SecretStr,
+    AwareDatetime, BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, SecretStr,
     StringConstraints, model_validator,
 )
 
 
-def calendar_date(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-        raise ValueError("Use YYYY-MM-DD.")
+def timestamp(value):
+    if not isinstance(value, str) or not re.match(r"^\d{4}-\d{2}-\d{2}T", value):
+        raise ValueError("Use an ISO timestamp with timezone.")
     return value
 
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, pattern=r"^[^\x00]+$")]
 Status = Literal["todo", "in_progress", "done"]
-Deadline = Annotated[date, BeforeValidator(calendar_date)]
+Deadline = Annotated[AwareDatetime, BeforeValidator(timestamp)]
 AssigneeId = Annotated[int, Field(strict=True, ge=1, le=2147483647)]
 
 
@@ -33,6 +33,7 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
+    role: str
 
 
 class TaskCreate(Input):
@@ -44,6 +45,7 @@ class TaskCreate(Input):
 
 
 class TaskPatch(Input):
+    deadline_reason: Text | None = None
     title: Text | None = None
     description: Text | None = None
     status: Status | None = None
@@ -64,5 +66,7 @@ class TaskOut(BaseModel):
     title: str
     description: str
     status: Status
-    deadline: date
+    deadline: datetime
+    review_status: str
+    revision: int
     assignee: UserOut

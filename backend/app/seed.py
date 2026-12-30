@@ -5,6 +5,7 @@ from app.db import engine, settings
 from app.models import User
 
 USERS = [
+    ("Dina Pratama", "supervisor@example.com"),
     ("Ayu Putri", "ayu@example.com"),
     ("Raka Adi", "raka@example.com"),
     ("Nia Sari", "nia@example.com"),
@@ -20,6 +21,7 @@ def seed():
             connection.execute(
                 insert(User).values(
                     name=name, email=email,
+                    role="supervisor" if email == "supervisor@example.com" else "member",
                     password_hash=hasher.hash(settings.demo_password.get_secret_value()),
                 ).on_conflict_do_nothing(index_elements=["email"])
             )
