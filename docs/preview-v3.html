@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taskora · Grouped tasks</title>
+<style>
+*{box-sizing:border-box}body{background:#050506;color:#f5f5f6;font:15px/1.5 "Segoe UI",sans-serif;margin:0}header{border-bottom:1px solid #232326}main,header>div{width:min(1080px,92%);margin:auto}header>div,.flex,.person,.state,h1,.logo,button,.progress{display:flex;align-items:center;gap:10px}header>div,.flex{justify-content:space-between}header>div{height:76px}.logo{font-size:22px;font-weight:650;letter-spacing:-1px}.logo svg{width:30px;height:30px}svg{width:17px;height:17px;flex:none}.flex{margin:54px 0 30px}h1{font-size:36px;letter-spacing:-1.5px;margin:0 0 6px;font-weight:600}button{font:inherit;font-weight:600;border:0;background:#69eed2;color:#051911;border-radius:10px;padding:0 18px;height:44px}.progress,small,.head{color:#aaaab4;font-size:14px}.progress{font-variant-numeric:tabular-nums}.bar{display:flex;gap:3px}.bar i{width:13px;height:6px;border-radius:2px;background:#37373e}.bar i:nth-child(-n+2){background:#69eed2}
+section{border:1px solid #28282e;background:#0e0e11;border-radius:16px;overflow:hidden}.row{display:grid;grid-template-columns:minmax(0,1fr) 17% 17% 13% 44px;align-items:center;padding:18px 16px 18px 26px;border-top:1px solid #242429;gap:8px}.head{border:0;background:#161619;font-size:13px;padding-block:13px;font-weight:500}.row:hover{background:#17171b}strong{font-size:16px;font-weight:600;letter-spacing:-.3px}small{display:block;margin-top:3px}.person,time,.state{font-size:14px}.person,time{color:#dfdfe6}.person b{display:grid;place-items:center;font-size:11px;font-weight:600;border-radius:50%;width:30px;height:30px}.AP{background:#173732;color:#94ebd7}.RA{background:#342844;color:#dec3ff}.NS{background:#3d2b24;color:#ffcfb5}.state{width:fit-content;border-radius:20px;padding:5px 10px;gap:7px;font-size:13px;font-weight:500;background:#212126;color:#cccdd5}.s0{color:#ffd488;background:#302519}.s2{color:#79ead0;background:#10302a}.state svg{width:15px;height:15px}.more{background:none;color:#b9bac4;padding:0;justify-content:center;width:44px}main{padding-bottom:48px}
+@media(max-width:850px){.head{display:none}.row:not(.head){grid-template-columns:1fr auto auto;padding:18px 14px;gap:12px 6px}.task{grid-column:1/3}.more{grid-area:1/3;align-self:start}.state{grid-area:2/1}.row .person{grid-area:2/2/3/4;justify-self:end}time{grid-area:3/1/4/4;font-size:13px;color:#aaaab4}time:before{content:"Due "}.flex{margin:32px 0 22px}h1{font-size:28px}.progress{font-size:12px}.bar i{width:7px}header>div{height:64px}button{padding:0 12px;font-size:14px;gap:6px}.task small{font-size:13px}.logo{font-size:20px}}
+@media(max-width:360px){.bar{display:none}.person{font-size:12px}.state{font-size:12px;padding:4px 6px}}
+
+body{background:#080909;font-family:"Segoe UI",sans-serif}
+main,header>div{width:min(1040px,91%)}
+header>div{height:68px}
+h1{font-size:40px;letter-spacing:-1.8px}
+.flex{margin:36px 0 32px}
+.flex button{border-radius:24px;padding:0 21px;background:#bafa75}
+.logo svg{filter:hue-rotate(-75deg)}
+.progress{gap:8px}
+.bar i{width:18px;height:4px}
+.bar i:nth-child(-n+2){background:#bafa75}
+section{background:#101212;border:1px solid #242727;margin-bottom:20px;border-radius:14px}
+summary{display:flex;align-items:center;gap:10px;background:#181b1b;padding:0 20px;height:46px;cursor:pointer;font-weight:600}
+summary .state{background:none;padding:0;font-size:15px;color:#eff1ef}
+summary .state svg{width:18px;height:18px;color:#b8bebe}
+summary .s0 svg{color:#ffc574}
+summary .s2 svg{color:#bafa75}
+summary small{margin:0;font:12px monospace;background:#2a2e2d;padding:3px 7px;border-radius:6px;color:#d2d7d6}
+summary>svg{margin-left:auto;color:#adb4b1}
+details:not([open]) summary>svg{transform:rotate(-90deg)}
+.row{grid-template-columns:66px minmax(0,1fr) 17% 15% 44px;padding:12px 14px 12px 22px;border-color:#242828}
+code{font:13px Consolas,monospace;color:#9ca5a3}
+time{display:flex;align-items:center;gap:8px;color:#cad0ce}
+time svg{color:#929c99}
+.more{font-size:20px}
+@media(max-width:850px){
+.row:not(.head){grid-template-columns:1fr auto;padding:14px 16px;gap:8px}
+code{display:none}.task{grid-area:1/1}.more{grid-area:1/2;justify-self:end}
+.row .person{grid-area:2/1;justify-self:start}time{grid-area:2/2;justify-self:end}time:before{content:none}
+summary{padding:0 16px}.flex{margin:24px 0}h1{font-size:30px}.bar i{width:8px}.flex button{padding:0 14px}
+}
+@media(max-width:360px){.row:not(.head){padding:12px}.row .person{gap:5px}time{gap:4px}}
+</style>
+<header><div><div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="#69eed2" stroke-width="5"><path d="M2 6H30M3 16l8 8L25 10"/></svg>Taskora</div><div class="person"><b class="AP">AP</b>Ayu Putri <svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div></div></header>
+<main><div class="flex"><div><h1>All tasks</h1><div class="progress"><span class="bar"><i></i><i></i><i></i><i></i><i></i><i></i></span>2 of 6 completed</div></div><button><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="2"/></svg>New task</button></div>
+<section><details open><summary><span class="state s0"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M8 3a5 5 0 0 1 0 10Z" fill="currentColor"/></svg>In progress</span><small>2</small><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+<div class="row"><code>TSK-128</code><div class="task"><strong>Refine the sign-in flow</strong><small>Review validation messages and keyboard navigation.</small></div><span class="person"><b class="AP">AP</b>Ayu Putri</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>15 Jan 2027</time><button class="more" aria-label="Actions for Refine the sign-in flow">···</button></div>
+<div class="row"><code>TSK-126</code><div class="task"><strong>Design empty states</strong><small>Write guidance for the first task in a workspace.</small></div><span class="person"><b class="NS">NS</b>Nia Sari</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>18 Jan 2027</time><button class="more" aria-label="Actions for Design empty states">···</button></div>
+</details></section>
+<section><details open><summary><span class="state s1"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>To do</span><small>2</small><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+<div class="row"><code>TSK-127</code><div class="task"><strong>Prepare API examples</strong><small>Add sample requests for each task endpoint.</small></div><span class="person"><b class="RA">RA</b>Raka Adi</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>16 Jan 2027</time><button class="more" aria-label="Actions for Prepare API examples">···</button></div>
+<div class="row"><code>TSK-125</code><div class="task"><strong>Review mobile layouts</strong><small>Check the task editor on narrow screens.</small></div><span class="person"><b class="AP">AP</b>Ayu Putri</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>20 Jan 2027</time><button class="more" aria-label="Actions for Review mobile layouts">···</button></div>
+</details></section>
+<section><details open><summary><span class="state s2"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" fill="currentColor" stroke-width="1.5"/><path d="M4 8l3 3 5-6" stroke="#10302a" stroke-width="1.8" fill="none"/></svg>Done</span><small>2</small><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+<div class="row"><code>TSK-124</code><div class="task"><strong>Verify demo accounts</strong><small>Confirm that each user appears in the assignee list.</small></div><span class="person"><b class="NS">NS</b>Nia Sari</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>12 Jan 2027</time><button class="more" aria-label="Actions for Verify demo accounts">···</button></div>
+<div class="row"><code>TSK-123</code><div class="task"><strong>Map task relationships</strong><small>Document the connection between tasks and users.</small></div><span class="person"><b class="RA">RA</b>Raka Adi</span><time><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></svg>10 Jan 2027</time><button class="more" aria-label="Actions for Map task relationships">···</button></div>
+</details></section>
+</main></html>
