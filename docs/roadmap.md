@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 03 is complete. Part 04 has not started and requires explicit approval.**
+**Part 04 is in progress. Local PostgreSQL authentication is pending.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -48,11 +48,12 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 04 — Database Development
 
-**Pending**
+**In Progress** · [Setup](../README.md#local-database)
 
 - [ ] Prepare PostgreSQL and verify connectivity.
-- [ ] Implement SQLAlchemy models, relationships, and constraints.
-- [ ] Prepare Alembic migrations.
+- [x] Implement SQLAlchemy models, relationships, and constraints.
+- [x] Prepare Alembic migrations and inspect generated PostgreSQL SQL offline.
+- [ ] Apply migration 0001_users_tasks and run alembic check.
 - [ ] Seed demo users.
 - [ ] Verify queries and compare the schema with the ERD.
 

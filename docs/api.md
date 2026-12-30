@@ -1,5 +1,7 @@
 # Taskora API
 
+Part 04 readiness check: GET /api/ready requires no credentials or body. It reads both tables and returns 200 with `{"status":"ready"}` or 503 with `{"detail":"Database unavailable"}`. No task data or connection details are returned. Include it in Postman.
+
 Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the planned application routes below.
 
 ## REST contract

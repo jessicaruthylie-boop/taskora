@@ -1,6 +1,6 @@
 # Taskora
 
-Part 03 provides a Next.js startup page and a FastAPI health check. PostgreSQL, authentication and task management are planned for later parts.
+The project includes a Next.js startup page, FastAPI health checks and PostgreSQL setup scripts. Login and task endpoints are planned for Part 05.
 
 ## Local setup
 
@@ -13,7 +13,29 @@ Set-Location frontend
 npm.cmd ci
 ```
 
-The defaults work without environment files. To change the API destination, copy frontend/.env.example to frontend/.env.local before starting or building. The backend template reserves settings for later parts. Keep real secrets out of Git.
+The startup page and process health check work without environment files. To change the API destination, copy frontend/.env.example to frontend/.env.local before starting or building. Keep real secrets out of Git.
+
+## Local database
+
+Use PostgreSQL 17 on 127.0.0.1 port 5432. From the repository root, after installing the backend dependencies, run the following in PowerShell.
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe setup_local.py
+```
+
+Enter the postgres administrator password privately when prompted. Run setup only once. It creates a dedicated taskora_app login and taskora database, then uses backend/.env for generated local credentials. It refuses to overwrite an existing file, role or database. For an existing installation, configure DATABASE_URL and DEMO_PASSWORD manually using .env.example as a guide. Never commit .env.
+
+After provisioning, run these commands from backend. Stop if a command fails.
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic check
+.\.venv\Scripts\python.exe -m app.seed
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The local demo accounts are ayu@example.com, raka@example.com and nia@example.com. Each uses the initial DEMO_PASSWORD with a separate Argon2id hash. Reseeding preserves existing accounts. Run tests only on this local development database. Test rows are rolled back. Restart FastAPI after changing environment settings and check [database readiness](http://127.0.0.1:8000/api/ready).
 
 ## Start both services
 

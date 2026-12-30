@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models import User
+from app.models import Task
 
 app = FastAPI(title="Taskora API", version="0.1.0")
 
@@ -19,6 +20,7 @@ def health() -> dict[str, str]:
 def ready(session: Session = Depends(get_session)) -> dict[str, str]:
     try:
         session.execute(select(User.id).limit(1))
+        session.execute(select(Task.id).limit(1))
     except SQLAlchemyError:
         raise HTTPException(503, "Database unavailable") from None
     return {"status": "ready"}
