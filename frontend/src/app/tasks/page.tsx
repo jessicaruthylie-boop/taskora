@@ -11,6 +11,7 @@ import {
   CircleDot,
   Ellipsis,
   ListFilter,
+  ListTodo,
   LogOut,
   Pencil,
   Search,
@@ -20,18 +21,22 @@ import {
 import { useRouter } from "next/navigation";
 import { Brand, Button, NewTask } from "@/components/ui";
 import {
-  examples,
-  people,
+  api,
+  errorText,
+  codes,
   statuses,
-  storageKey,
+  normalize,
   type Status,
   type Task,
-} from "@/lib/demo";
+  type User,
+  type TaskResponse,
+} from "@/lib/api";
+import { isAxiosError } from "axios";
 
 const icons = [CircleDashed, CircleDot, CircleCheck];
 function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden className={"avatar a" + people.indexOf(name)}>
+    <span aria-hidden className={"avatar a" + ((name.codePointAt(0) || 0) % 3)}>
       {name
         .split(" ")
         .map((n) => n[0])
@@ -96,53 +101,89 @@ export default function Workspace() {
   const selected = view?.task;
   const mode = view?.mode;
 
+  const [me, setMe] = useState<User>();
+  const [people, setPeople] = useState<User[]>([]);
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const controller = new AbortController();
+    const config = { signal: controller.signal };
+    async function load() {
       try {
-        const saved = localStorage.getItem(storageKey);
-        const data = saved ? JSON.parse(saved) : examples();
-        if (
-          !Array.isArray(data) ||
-          !data.every(
-            (t) =>
-              t &&
-              Number.isSafeInteger(t.id) &&
-              typeof t.title === "string" &&
-              typeof t.description === "string" &&
-              statuses.includes(t.status) &&
-              people.includes(t.assignee) &&
-              typeof t.deadline === "string",
-          )
-        ) {
-          throw new Error("Invalid local task data");
-        }
-        setItems(data);
-      } catch {
-        setLoadError(true);
+        const user = await api.get<User>("/auth/me", config);
+        setMe(user.data);
+        const [list, users] = await Promise.all([
+          api.get<TaskResponse[]>("/tasks", config),
+          api.get<User[]>("/users", config),
+        ]);
+        setPeople(users.data);
+        setItems(list.data.map(normalize));
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        if (isAxiosError(e) && e.response?.status === 401)
+          router.replace("/login");
+        else setLoadError(true);
       }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
+    }
+    load();
+    return () => controller.abort();
+  }, [router]);
 
   function open(mode: Mode, task?: Task) {
+    if (busy) return;
     if (!view) focus.current = document.activeElement as HTMLElement;
     setError("");
     setView({ mode, task });
   }
 
-  function save(next: Task[], notice: string) {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      setError("Could not save. Allow browser storage and try again.");
-      return;
-    }
-    setItems(next);
-    setView(undefined);
+  async function save(action: () => Promise<void>, notice: string) {
+    if (busy) return;
+    setBusy(true);
     setError("");
-    announce(notice);
+    announce("");
+    try {
+      await action();
+      setView(undefined);
+      announce(notice);
+    } catch (e) {
+      if (isAxiosError(e) && e.response?.status === 401) {
+        setMe(undefined);
+        setItems(undefined);
+        setView(undefined);
+        router.replace("/login");
+      } else {
+        if (isAxiosError(e) && e.response?.status === 404) {
+          const id = Number(e.config?.url?.split("/").pop());
+          setItems((old) => old?.filter((t) => t.id !== id));
+          setView(undefined);
+        }
+        setError(errorText(e));
+      }
+    } finally {
+      setBusy(false);
+    }
   }
-
+  async function persist(values: Record<string, unknown>, id?: number) {
+    const response = id
+      ? await api.patch<TaskResponse>("/tasks/" + id, values)
+      : await api.post<TaskResponse>("/tasks", values);
+    const next = normalize(response.data);
+    setItems((old) =>
+      id ? old?.map((t) => (t.id === id ? next : t)) : [next, ...(old || [])],
+    );
+  }
+  if (!me)
+    return (
+      <main className="empty" role="status">
+        {loadError ? (
+          <button onClick={() => location.reload()}>
+            Could not connect. Retry
+          </button>
+        ) : (
+          "Checking session..."
+        )}
+      </main>
+    );
   const tasks = items || [];
   const results = tasks.filter(
     (t) =>
@@ -166,20 +207,47 @@ export default function Workspace() {
         Skip to tasks
       </a>
       <header>
-        <div className="wrap flex items-center justify-between">
+        <div className="wrap workspace-header">
           <Brand />
+          <nav className="aurora-nav" aria-label="Task views">
+            {(["All", ...statuses] as const).map((status, index) => {
+              const Icon = index === 0 ? ListTodo : icons[index - 1];
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  className="aurora-item lit"
+                  aria-pressed={filter === status}
+                  onClick={() => setFilter(status)}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{status === "All" ? "All tasks" : status}</span>
+                </button>
+              );
+            })}
+          </nav>
           <Dropdown
             label="Account menu"
             trigger={
               <>
-                <Avatar name={people[0]} />
-                <span className="account">Ayu Putri</span>
+                <Avatar name={me.name} />
+                <span className="account">{me.name}</span>
                 <ChevronDown size={15} />
               </>
             }
           >
-            <Menu.Label>Local demo · Ayu Putri</Menu.Label>
-            <Menu.Item onSelect={() => router.replace("/login")}>
+            <Menu.Label>{me.name}</Menu.Label>
+            <Menu.Item
+              disabled={busy}
+              onSelect={() =>
+                save(async () => {
+                  await api.post("/auth/logout");
+                  setMe(undefined);
+                  setItems(undefined);
+                  router.replace("/login");
+                }, "")
+              }
+            >
               <LogOut />
               Sign out
             </Menu.Item>
@@ -277,9 +345,7 @@ export default function Workspace() {
                       key={s}
                       onSelect={() =>
                         save(
-                          tasks.map((v) =>
-                            v.id === t.id ? { ...v, status: s } : v,
-                          ),
+                          () => persist({ status: codes[s] }, t.id),
                           t.title + " is now " + s,
                         )
                       }
@@ -327,14 +393,14 @@ export default function Workspace() {
         </div>
         <div className="foot">
           <span role="status">{message}</span>
-          <span>Local demo</span>
+          <span>{busy ? "Saving..." : ""}</span>
         </div>
         {!view && error && <p role="alert">{error}</p>}
       </main>
       <Dialog.Root
         open={!!view}
         onOpenChange={(value) => {
-          if (!value) {
+          if (!value && !busy) {
             setView(undefined);
             setError("");
           }
@@ -383,11 +449,14 @@ export default function Workspace() {
                   </Dialog.Close>
                   <Button
                     variant="destructive"
+                    disabled={busy}
                     onClick={() =>
-                      save(
-                        tasks.filter((t) => t.id !== selected.id),
-                        "Task deleted",
-                      )
+                      save(async () => {
+                        await api.delete("/tasks/" + selected.id);
+                        setItems((old) =>
+                          old?.filter((t) => t.id !== selected.id),
+                        );
+                      }, "Task deleted")
                     }
                   >
                     Delete task
@@ -424,21 +493,20 @@ export default function Workspace() {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
                   const value = (key: string) => String(f.get(key)).trim();
-                  const task: Task = {
-                    id: selected?.id ?? (tasks[0]?.id ?? 0) + 1,
+                  const data = {
                     title: value("title"),
                     description: value("description"),
-                    status: value("status") as Status,
-                    assignee: value("assignee"),
                     deadline: value("deadline"),
+                    status: codes[value("status") as Status],
+                    assignee_id: Number(value("assignee")),
                   };
                   save(
-                    selected
-                      ? tasks.map((t) => (t.id === task.id ? task : t))
-                      : [task, ...tasks],
+                    async () => {
+                      await persist(data, selected?.id);
+                      reset();
+                    },
                     selected ? "Changes saved" : "Task created",
                   );
-                  reset();
                 }}
               >
                 <label>
@@ -499,13 +567,15 @@ export default function Workspace() {
                     className="lit"
                     name="assignee"
                     required
-                    defaultValue={selected?.assignee ?? ""}
+                    defaultValue={selected?.assigneeId ?? ""}
                   >
                     <option value="" disabled>
-                      Select a user
+                      {people.length ? "Select a user" : "No users available"}
                     </option>
                     {people.map((n) => (
-                      <option key={n}>{n}</option>
+                      <option key={n.id} value={n.id}>
+                        {n.name}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -513,7 +583,9 @@ export default function Workspace() {
                   <Dialog.Close className="cancel" type="button">
                     Cancel
                   </Dialog.Close>
-                  <Button>{selected ? "Save changes" : "Create task"}</Button>
+                  <Button disabled={busy || !people.length}>
+                    {selected ? "Save changes" : "Create task"}
+                  </Button>
                 </footer>
               </form>
             )}

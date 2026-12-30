@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { api, errorText } from "@/lib/api";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Brand, Button } from "@/components/ui";
@@ -10,21 +11,34 @@ export default function Login() {
   const router = useRouter();
   const [visible, show] = useState(false);
   const [busy, pending] = useState(false);
-  const [error, fail] = useState(false);
+  const [error, fail] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    api
+      .get("/auth/me", { signal: controller.signal })
+      .then(() => router.replace("/tasks"))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [router]);
   return (
     <main className="login">
       <form
         className="panel lit"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
-          const ok =
-            String(form.get("email")).trim().toLowerCase() ===
-              "ayu@example.com" && form.get("password") === "preview";
-          fail(!ok);
-          if (ok) {
-            pending(true);
+          if (busy) return;
+          pending(true);
+          fail("");
+          try {
+            await api.post("/auth/login", {
+              email: String(form.get("email")).trim(),
+              password: form.get("password"),
+            });
             router.replace("/tasks");
+          } catch (e) {
+            fail(errorText(e));
+            pending(false);
           }
         }}
       >
@@ -38,7 +52,7 @@ export default function Login() {
             type="email"
             autoComplete="username"
             required
-            defaultValue="ayu@example.com"
+            placeholder="you@example.com"
           />
         </label>
         <label htmlFor="password">Password</label>
@@ -50,7 +64,6 @@ export default function Login() {
             type={visible ? "text" : "password"}
             autoComplete="current-password"
             required
-            defaultValue="preview"
           />
           <button
             type="button"
@@ -62,12 +75,11 @@ export default function Login() {
             {visible ? <EyeOff /> : <Eye />}
           </button>
         </div>
-        {error && <p role="alert">Use the demo email and password below.</p>}
+        {error && <p role="alert">{error}</p>}
         <Button magnetic disabled={busy} className="w-full mt-6">
           {busy ? "Signing in…" : "Sign in"}
           <ArrowRight size={17} />
         </Button>
-        <p className="hint">Local demo · ayu@example.com / preview</p>
       </form>
     </main>
   );

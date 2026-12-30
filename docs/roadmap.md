@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 06 is complete in local demo mode. Part 07 requires explicit approval.**
+**Part 07 is complete. The workspace uses authenticated API requests.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -81,13 +81,13 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 07 — System Integration
 
-**Pending**
+**Completed**
 
-- [ ] Connect login, session handling, and logout.
-- [ ] Connect task CRUD and status updates.
-- [ ] Populate assignees from the API.
-- [ ] Handle API errors.
-- [ ] Verify persistence and end-to-end flows.
+- [x] Connect login, session handling, and logout.
+- [x] Connect task CRUD and status updates.
+- [x] Populate assignees from the API.
+- [x] Handle API errors.
+- [x] Verify persistence and end-to-end flows in Edge.
 
 ## Part 08 — Testing & Quality Assurance
 
@@ -99,6 +99,18 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 - [ ] Review and refactor code.
 - [ ] Verify production builds.
 - [ ] Check AC-01 through AC-27 and review mandatory documentation.
+
+## Optional collaboration extension after mandatory QA
+
+**Proposed** · The original technical test does not require this extension.
+
+1. Add a constrained users.role and a separate supervisor demo account. Keep all tasks visible in the shared list. Require a supervisor for assignment, deadline changes, task creation and deletion. Allow members to update only their own assigned work. Verify identity and role from the authenticated database user on every write and attachment read.
+2. Add task_events (task, actor, event type, payload, timestamp) in the same transaction as each change. Reuse events for discussion and progress notes. Resolve names and initial avatars from users. Preserve the role at event time. Do not invent historical actors.
+3. Convert deadline dates to the end of their local day in Asia/Jakarta using Alembic and timestamptz. Add deadline_requests with proposed time, reason, decision and reviewer. Serialize decisions, reject stale requests and record old and new values. Derive overdue and upcoming labels from current time.
+4. Add subtasks. Derive percentage from completed and total counts. Show an empty checklist when there are no subtasks. Notes capture completed work, current work and blockers.
+5. Add evidence and reviews. Use bounded private PostgreSQL binary storage for small validated images and PDFs. Check ownership before preview or download. Separate upload from submission and keep task status independent of review status. Associate reviews with a submission version to prevent stale approvals.
+6. Use /api/tasks/{id} subresources for activity, discussion, progress notes, subtasks, extension requests, evidence, submissions and reviews. Use ordinary HTTP. Keep the Aurora header and put Overview, Progress, Evidence, Discussion and Activity inside task details.
+7. Test supervisor CRUD, assigned member access, unrelated member denial, deadlines, duplicate decisions, file validation and review transitions. Synchronize the ERD, DBML, API examples and Postman Collection with the implemented schema.
 
 ## Part 09 — AI Chatbot Integration (Optional Bonus)
 

@@ -1,10 +1,10 @@
 # Taskora
 
-The Next.js frontend currently runs in local preview mode. The FastAPI backend has PostgreSQL, cookie-based JWT login and shared task management. Connecting the two is planned for Part 07.
+Next.js forwards requests to FastAPI for PostgreSQL-backed shared tasks and cookie-based JWT authentication.
 
-## Frontend preview
+## Workspace
 
-Run `npm.cmd run dev` in frontend. Open /tasks for the workspace or /login for the demo sign-in (ayu@example.com and preview). No real credentials are required. The preview does not enforce authentication. Changes persist in the current browser origin under taskora.preview.v1. Signing out returns to the demo login screen and leaves local tasks intact.
+Start both services as described below. Open http://localhost:3000/login and sign in with a seeded account and the private DEMO_PASSWORD from backend/.env. Use localhost consistently so the browser origin matches APP_ORIGIN. Earlier local preview data is ignored.
 
 ## Local setup
 
