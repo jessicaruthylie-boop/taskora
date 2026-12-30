@@ -76,7 +76,7 @@ For each art direction option:
      --size 2K --output assets/banners/
    ```
 
-   **c) Generate with Pro model** (4K, complex illustrations/hessddisuals):
+   **c) Generate with Pro model** (4K, complex illustrations/hero visuals):
 
    ```bash
    .claude/skills/.venv/bin/python3 .claude/skills/ai-multimodal/scripts/gemini_batch_process.py \
