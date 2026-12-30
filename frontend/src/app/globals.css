@@ -106,3 +106,12 @@ time{grid-column:1/-1}.progress span{width:42px}.tools{margin-top:22px}
 .tools .trigger{padding:0 8px;gap:5px}.search{flex:1;min-width:0}
 }
 @media(max-width:380px){.progress span{display:none}.record:not(.labels){padding:12px}.badge{padding:4px 7px}.motion{bottom:0}}
+@media(max-width:799px){
+  .tasktext span{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .record .trigger:last-child{min-width:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .secondary .face:hover,.secondary:hover .face{box-shadow:0 0 12px #c48a361a}
+  .popup,.modal{animation:appear .16s ease-out}
+  @keyframes appear{from{opacity:0}to{opacity:1}}
+}

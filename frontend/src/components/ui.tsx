@@ -35,6 +35,31 @@ export function Ambient() {
     const root = document.documentElement;
     let frame = 0, x = 0, y = 0, tx = 0, ty = 0;
     let active = new Set<HTMLElement>();
+    const visible = new Set<HTMLElement>();
+    const observer = new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        const el=entry.target as HTMLElement;
+        if(entry.isIntersecting && el.isConnected) visible.add(el);
+        else visible.delete(el);
+      }
+    },{rootMargin:"64px"});
+    function track(node:Node, add:boolean){
+      if(!(node instanceof HTMLElement)) return;
+      const update=(el:HTMLElement)=>{
+        if(add) observer.observe(el);
+        else {observer.unobserve(el); visible.delete(el);}
+      };
+      if(node.matches(".lit")) update(node);
+      node.querySelectorAll<HTMLElement>(".lit").forEach(update);
+    }
+    track(document.body,true);
+    const changes=new MutationObserver(records=>{
+      for(const record of records){
+        record.removedNodes.forEach(node=>track(node,false));
+        record.addedNodes.forEach(node=>track(node,true));
+      }
+    });
+    changes.observe(document.body,{childList:true,subtree:true});
 
     function clear(el: HTMLElement) {
       el.style.removeProperty("--lit");
@@ -53,10 +78,10 @@ export function Ambient() {
       y += (ty - y) * .32;
       const overlay = document.querySelector('[role="dialog"],[role="alertdialog"],[role="menu"]');
       const near = new Set<HTMLElement>();
-      const targets = [...document.querySelectorAll<HTMLElement>(".lit")].filter(el =>
+      const targets = [...visible].filter(el =>
         !overlay || overlay === el || overlay.contains(el)
       ).map(el => ({el, rect: (el.hasAttribute("data-magnet") ? el.parentElement! : el).getBoundingClientRect()}));
-      root.style.setProperty("--spot", x+"px "+y+"px");
+      document.querySelector<HTMLElement>(".sky")?.style.setProperty("--spot", x+"px "+y+"px");
       for (const {el, rect:r} of targets) {
         const dx = x-r.left, dy = y-r.top;
         const distance = Math.hypot(Math.max(-dx, dx-r.width, 0), Math.max(-dy,dy-r.height,0));
@@ -87,6 +112,8 @@ export function Ambient() {
     document.addEventListener("visibilitychange",reset);
     media.addEventListener("change",reset);
     return () => {
+      changes.disconnect();
+      observer.disconnect();
       reset();
       window.removeEventListener("pointermove",move);
       events.forEach(name=>window.removeEventListener(name,reset,true));

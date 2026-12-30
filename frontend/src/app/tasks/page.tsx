@@ -46,7 +46,13 @@ export default function Workspace() {
     const timer = setTimeout(()=>{
       try {
         const saved = localStorage.getItem(storageKey);
-        setItems(saved ? JSON.parse(saved) : examples());
+        const data = saved ? JSON.parse(saved) : examples();
+        if (!Array.isArray(data) || !data.every(t=>t && Number.isSafeInteger(t.id) &&
+          typeof t.title==="string" && typeof t.description==="string" &&
+          statuses.includes(t.status) && people.includes(t.assignee) && typeof t.deadline==="string")) {
+          throw new Error("Invalid local task data");
+        }
+        setItems(data);
       } catch { setLoadError(true); }
     },0);
     return ()=>clearTimeout(timer);
@@ -89,7 +95,7 @@ export default function Workspace() {
         <div><h1 tabIndex={-1} ref={title}>All tasks</h1>
           <div className="progress"><span><i style={{width:(completed/(tasks.length||1)*100)+"%"}}/></span>{completed} of {tasks.length} completed</div>
         </div>
-        <NewTask open={()=>open("new")}/>
+        {items && <NewTask open={()=>open("new")}/>}
       </div>
       <div className="tools">
         <div className="search lit"><Search size={17}/><input type="search" aria-label="Search tasks" placeholder="Search tasks…" value={query} onChange={e=>search(e.target.value)}/></div>

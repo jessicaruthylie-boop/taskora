@@ -1,6 +1,10 @@
 # Taskora
 
-The project includes a Next.js startup page and a FastAPI backend with PostgreSQL, cookie-based JWT login and shared task management. The frontend workspace is planned for Part 06.
+The Next.js frontend currently runs in local preview mode. The FastAPI backend has PostgreSQL, cookie-based JWT login and shared task management. Connecting the two is planned for Part 07.
+
+## Frontend preview
+
+Run `npm.cmd run dev` in frontend. Open /tasks for the workspace or /login for the demo sign-in (ayu@example.com and preview). No real credentials are required. The preview does not enforce authentication. Changes persist in the current browser origin under taskora.preview.v1. Signing out returns to the demo login screen and leaves local tasks intact.
 
 ## Local setup
 
@@ -61,7 +65,7 @@ Set-Location frontend
 npm.cmd run dev
 ```
 
-Open [Taskora](http://localhost:3000) and select **Check API health**. Both the [forwarded route](http://localhost:3000/api/health) and [direct route](http://127.0.0.1:8000/api/health) should return `{"status":"ok"}`. This check does not require a database. Stop each server with Ctrl+C.
+Open [Taskora](http://localhost:3000). Both the [forwarded route](http://localhost:3000/api/health) and [direct route](http://127.0.0.1:8000/api/health) should return `{"status":"ok"}`. This check does not require a database. Stop each server with Ctrl+C.
 
 From frontend, run `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run build`. Use `npm.cmd start` to test the production build after stopping the development server.
 
