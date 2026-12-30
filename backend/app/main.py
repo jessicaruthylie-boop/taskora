@@ -4,8 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import get_session
-from app.models import User
-from app.models import Task
+from app.models import Task, User
 
 app = FastAPI(title="Taskora API", version="0.1.0")
 
