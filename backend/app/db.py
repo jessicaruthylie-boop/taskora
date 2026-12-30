@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     )
     database_url: SecretStr = SecretStr("postgresql+psycopg://taskora_app@127.0.0.1:5432/taskora")
     demo_password: SecretStr | None = None
+    jwt_secret: SecretStr | None = None
+    app_origin: str = "http://localhost:3000"
+    session_minutes: int = Field(default=30, ge=1)
 
 
 settings = Settings()
