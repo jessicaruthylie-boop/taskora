@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 03 startup checks passed. PostgreSQL version verification is pending. Part 04 has not started.**
+**Part 03 is complete. Part 04 has not started and requires explicit approval.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -36,10 +36,10 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 03 — Project Initialization
 
-**Awaiting Review** · [Local setup](../README.md)
+**Completed** · [Local setup](../README.md)
 
 - [x] Check Node.js, npm, Python and Git.
-- [ ] Verify the PostgreSQL version and compatibility. No local service or psql was detected and Docker Desktop was unavailable.
+- [x] Verify PostgreSQL 17.12 and pgAdmin 4 v9.19 on Windows. The postgresql-x64-17 service is running and pg_isready reports 127.0.0.1:5432 accepting connections. Authenticated application access will be tested in Part 04.
 - [x] Define the repository structure and reuse the existing Git repository.
 - [x] Initialize Next.js.
 - [x] Prepare a Python virtual environment and initialize FastAPI.
