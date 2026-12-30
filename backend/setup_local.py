@@ -30,6 +30,7 @@ def main():
             file.write(
                 f"DATABASE_URL=postgresql+psycopg://taskora_app:{password}@127.0.0.1:5432/taskora\n"
                 f"DEMO_PASSWORD={token_urlsafe(16)}\n"
+                f"JWT_SECRET={token_urlsafe(48)}\n"
             )
         admin.execute("CREATE DATABASE taskora OWNER taskora_app")
     print("Taskora database ready. Local credentials are in backend/.env.")
