@@ -25,8 +25,8 @@ Table tasks {
   }
 
   checks {
-    `btrim(title) <> ''`
-    `btrim(description) <> ''`
+    `title ~ '[^[:space:]]'`
+    `description ~ '[^[:space:]]'`
     `status IN ('todo', 'in_progress', 'done')`
   }
 }

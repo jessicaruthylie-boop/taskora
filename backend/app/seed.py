@@ -1,0 +1,29 @@
+from pwdlib import PasswordHash
+from sqlalchemy.dialects.postgresql import insert
+
+from app.db import engine, settings
+from app.models import User
+
+USERS = [
+    ("Ayu Putri", "ayu@example.com"),
+    ("Raka Adi", "raka@example.com"),
+    ("Nia Sari", "nia@example.com"),
+]
+
+
+def seed():
+    if not settings.demo_password:
+        raise SystemExit("Set DEMO_PASSWORD in backend/.env for local demo users.")
+    hasher = PasswordHash.recommended()
+    with engine.begin() as connection:
+        for name, email in USERS:
+            connection.execute(
+                insert(User).values(
+                    name=name, email=email,
+                    password_hash=hasher.hash(settings.demo_password.get_secret_value()),
+                ).on_conflict_do_nothing(index_elements=["email"])
+            )
+
+
+if __name__ == "__main__":
+    seed()
