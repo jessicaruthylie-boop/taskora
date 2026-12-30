@@ -16,20 +16,62 @@ Use English interface copy for review. The brief leaves this choice open. A shar
 
 ## Visual system
 
-Adapt the UI UX Pro Max Productivity Tool profile to a flat black canvas. Use a teal period in the wordmark and one teal primary action per surface. Horizontal dividers separate tasks. Keep optional analytics, filters and AI outside the MVP layout.
+**Retro Ambient Minimalism — Vintage Warm.** Keep the wordmark, navigation, forms and task table predominantly monochrome. Use one light primary action per surface. Horizontal dividers separate tasks. Existing wireframes illustrate layout only. The palette and interaction specification below govern Part 06. Keep optional analytics, filters and AI outside the MVP layout.
 
 | Token | Value |
 | --- | --- |
-| Canvas / surface / divider | #000000 / #121416 / #303438 |
-| Text / secondary / input border | #F5F7FA / #ADB5BE / #78818B |
-| Primary and focus / on-primary | #5EEAD4 / #000000 |
-| Todo / In Progress / Done / danger | #ADB5BE / #FFD080 / #5EEAD4 / #FF9494 |
+| Canvas / secondary background / surface / divider | #09090B / #111113 / #18181B / #27272A |
+| Text / secondary / input border | #FAFAFA / #A1A1AA / #78818B |
+| Primary and focus / on-primary | #FAFAFA / #09090B |
+| Todo / In Progress / Done / danger | #A1A1AA / #FFD080 / #91D9A8 / #FF9494 |
 | Type | System sans, 32/40 heading, 16/24 body, 14/20 metadata, weights 400 and 600 |
 | Geometry | 4 px base, 8/16/24/32 px gaps, 8 px radius, 44 px minimum controls, 8 px target spacing |
 
 Use shadcn/ui Dialog, AlertDialog, DropdownMenu, Select, Input, Textarea and Button with Lucide Plus, ChevronDown and Ellipsis. Use a native date field. At 800 px and above use a table capped at 1080 px. Below 800 px stack records, keep actions visible, and use a full-width scrolling editor. Stack form fields below 560 px. Check 320, 390, 768, 1024 and 1440 px plus 200% zoom during implementation.
 
-Provide a skip link, semantic headings, visible labels, text status names, accessible action names including task ID, and a 2 px teal focus outline with 3 px offset. Follow visual tab order. Trap focus inside dialogs, allow Escape and Cancel, restore focus to the trigger or next row after deletion. Link errors to fields and focus the first invalid field or a linked summary for multiple errors. Avoid motion. Wireframes show static states only.
+Provide a skip link, semantic headings, visible labels, text status names, accessible action names including task ID, and a 2 px off-white focus outline with 3 px offset. Follow visual tab order. Trap focus inside dialogs, allow Escape and Cancel, restore focus to the trigger or next row after deletion. Link errors to fields and focus the first invalid field or a linked summary for multiple errors. Keep content stationary during ambient movement. Wireframes show static states only.
+
+## Global Cursor-Reactive Ambient UI
+
+Approved interaction concept: **Cursor-Reactive Ambient UI with Magnetic Ambient Spotlight**. Part 02 defines behavior. Implement and profile it in Part 06. The numerical settings below are starting points for tuning.
+
+### Lighting and interaction hierarchy
+
+Use CSS variables for Wine Red (#722F37, upper left), Vintage Gold (#C48A36, upper right), Forest Green (#405B36, lower right) and Primary Black (#09090B). Blend wide radial gradients into transparent edges on a fixed background layer. Start at 18%, 10% and 12% peak opacity respectively on login. Halve these values in the workspace. Keep grain static and barely visible. Use Tailwind for layout and shared CSS for lighting layers.
+
+| Target | Response from lowest to highest emphasis |
+| --- | --- |
+| Entire viewport, including empty space | Track one diffuse gold-centered, wine-tinted pool over the ambient lighting, fading to transparent by a 360 px radius. Start at 8% peak opacity. Preserve the system cursor. Fade out over 220 ms on exit. |
+| Grid | Keep distant 1 px lines at about 1% opacity. Reveal a second gold grid through a soft radial mask within 180 px of the pointer, adding up to 4% locally. |
+| Login panel, task table, cards, dialogs, dropdowns and optional AI panel | Start lighting the nearest border within 64 px. Fade with distance from the edge, including inside the panel. Clip the accent to a 1 px border using a mask. Add a faint interior highlight on cards and panels. Keep dimensions fixed. |
+| Task rows and navigation items | Clip a local 120 px radial highlight to the hovered surface, behind content. Cap at 5% opacity. Keep labels, icons and rows stationary. |
+| Inputs and optional search | Combine proximity border and surface highlights. Give keyboard focus and validation states priority over decorative light. |
+| Secondary actions | Use a restrained external glow and internal spotlight with no translation. Keep destructive feedback red with an explicit Delete label. |
+| Sign in and New task | Combine proximity attraction, external gold glow and a soft internal highlight. Preserve the monochrome button face and dark label. |
+
+### Magnetic Ambient Spotlight
+
+Measure distance to the fixed button hit area. Begin attraction 40 px outside its edge and smoothly increase strength toward the button. Translate only the inner visual layer toward the pointer, limiting the **total displacement to 4 px**. Return to center as the pointer recedes. Clip the internal spotlight to the face and place the external halo behind it. Keep the outer target, focus ring and adjacent controls fixed. Scale the inner layer to 0.98 while pressed and restore it on release or cancellation. Disabled and pending buttons stay still.
+
+### Part 06 implementation plan
+
+- Use one shared client-side tracker for the active page and portaled overlays. Register one passive pointermove listener. Store the latest viewport coordinates in a ref outside React state. Schedule at most one pending requestAnimationFrame. Smooth toward the target using elapsed time and stop when settled.
+- Share viewport coordinates through CSS custom properties on the lighting layer. Convert to local coordinates by subtracting each nearby target's bounding rectangle origin. Measure stable outer elements before writing styles. Cache bounds, invalidate on scroll, resize and layout changes, and update only visible nearby targets. Clear stale highlights when targets change. Avoid a full table scan per frame.
+- Use pseudo-elements with pointer-events: none for highlights and masks. Keep decoration behind readable content. Preserve native hit testing. When a dialog opens, suspend reactions on the inert workspace and scope component effects to the active overlay.
+- Move background layers slowly with CSS transform and opacity keyframes over 12–24 seconds, alternating with ease-in-out. Use 150–250 ms ease-out transitions for hover, press recovery, feedback and fading. Avoid animating layout, full-screen blur or grain. No animation library, flashing, trails, particles, neon, rainbow lighting or custom cursor.
+- Fade and reset on pointer leave, cancellation, window blur or hidden tab. Pause ambient movement when hidden. Cancel frames and remove listeners on unmount or preference changes. Avoid continuous JavaScript work while idle.
+
+### Accessibility and verification
+
+Apply UI UX Pro Max guidance on stable focus, touch alternatives, reduced motion and transform-based animation. Default to static ambient lighting. Enable tracking only for a fine hover-capable pointer with no reduced-motion preference. Ignore touch events on hybrid devices. On touch-only devices or with prefers-reduced-motion: reduce, disable tracking, background drift, attraction and press scaling. Retain static lighting, focus outlines and immediate state feedback. Offer a pause control if continuous ambient motion is enabled.
+
+Part 06 checks:
+
+- Move across empty space, rows and a dialog, then leave the viewport. Verify gradual grid and border response, smooth fade and no residual glow.
+- Approach both primary buttons from outside. Verify attraction before hover, displacement at most 4 px, stable edge clicks and no layout shifts.
+- Complete login and all task actions with keyboard and touch. Verify focus visibility, 44 px targets, text labels for statuses and errors, and no hover-only actions.
+- Check normal text contrast of at least 4.5:1 and focus and essential control contrast of at least 3:1 at peak lighting. Test reduced motion, switching input modes, resizing and scrolling.
+- Profile a long task list and repeated dialog opens. Check for duplicate listeners, pointer-driven React renders, idle frame loops and excessive repainting. Simplify grid and surface effects first if needed.
 
 ## System and session
 
