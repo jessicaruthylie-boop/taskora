@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Collaboration } from "@/components/collaboration";
+import { localTime, formatTime, urgency } from "@/lib/api";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DropdownMenu as Menu } from "radix-ui";
 import {
   CalendarDays,
@@ -172,6 +174,11 @@ export default function Workspace() {
       id ? old?.map((t) => (t.id === id ? next : t)) : [next, ...(old || [])],
     );
   }
+  const update = useCallback((task: Task) => {
+    setItems((old) => old?.map((t) => (t.id === task.id ? task : t)));
+    setView((old) => (old?.task?.id === task.id ? { ...old, task } : old));
+  }, []);
+  const manager = me?.role === "supervisor";
   if (!me)
     return (
       <main className="empty" role="status">
@@ -236,7 +243,9 @@ export default function Workspace() {
               </>
             }
           >
-            <Menu.Label>{me.name}</Menu.Label>
+            <Menu.Label>
+              {me.name} · {me.role}
+            </Menu.Label>
             <Menu.Item
               disabled={busy}
               onSelect={() =>
@@ -271,7 +280,7 @@ export default function Workspace() {
               {completed} of {tasks.length} completed
             </div>
           </div>
-          {items && <NewTask open={() => open("new")} />}
+          {manager && items && <NewTask open={() => open("new")} />}
         </div>
         <div className="tools">
           <div className="search lit">
@@ -325,8 +334,10 @@ export default function Workspace() {
                   No matching tasks.{" "}
                   <button onClick={reset}>Clear filters</button>
                 </>
-              ) : (
+              ) : manager ? (
                 "No tasks yet. Select New task to get started."
+              ) : (
+                "No tasks yet."
               )}
             </div>
           ) : (
@@ -336,57 +347,62 @@ export default function Workspace() {
                   <strong>{t.title}</strong>
                   <span>{t.description}</span>
                 </button>
-                <Dropdown
-                  label={"Change status for " + t.title + " #" + t.id}
-                  trigger={<Badge value={t.status} />}
-                >
-                  {statuses.map((s) => (
-                    <Menu.Item
-                      key={s}
-                      onSelect={() =>
-                        save(
-                          () => persist({ status: codes[s] }, t.id),
-                          t.title + " is now " + s,
-                        )
-                      }
-                    >
-                      <Badge value={s} />
-                      {s === t.status && <Check />}
-                    </Menu.Item>
-                  ))}
-                </Dropdown>
+                {manager || me.id === t.assigneeId ? (
+                  <Dropdown
+                    label={"Change status for " + t.title + " #" + t.id}
+                    trigger={<Badge value={t.status} />}
+                  >
+                    {statuses.map((s) => (
+                      <Menu.Item
+                        key={s}
+                        onSelect={() =>
+                          save(
+                            () => persist({ status: codes[s] }, t.id),
+                            t.title + " is now " + s,
+                          )
+                        }
+                      >
+                        <Badge value={s} />
+                        {s === t.status && <Check />}
+                      </Menu.Item>
+                    ))}
+                  </Dropdown>
+                ) : (
+                  <span>
+                    <Badge value={t.status} />
+                  </span>
+                )}
                 <span className="person">
                   <Avatar name={t.assignee} />
                   {t.assignee}
                 </span>
-                <time dateTime={t.deadline}>
-                  <CalendarDays size={15} />
-                  {new Date(t.deadline + "T12:00:00Z").toLocaleDateString(
-                    "en-GB",
-                    {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "UTC",
-                    },
-                  )}
-                </time>
-                <Dropdown
-                  label={"Actions for " + t.title + " #" + t.id}
-                  trigger={<Ellipsis size={19} />}
+                <time
+                  dateTime={t.deadline}
+                  className={urgency(t).toLowerCase()}
                 >
-                  <Menu.Item onSelect={() => menuAction("edit", t)}>
-                    <Pencil />
-                    Edit
-                  </Menu.Item>
-                  <Menu.Item
-                    className="red"
-                    onSelect={() => menuAction("delete", t)}
+                  <CalendarDays size={15} />
+                  <span>
+                    {formatTime(t.deadline)} {urgency(t)}
+                  </span>
+                </time>
+                {manager && (
+                  <Dropdown
+                    label={"Actions for " + t.title + " #" + t.id}
+                    trigger={<Ellipsis size={19} />}
                   >
-                    <Trash2 />
-                    Delete
-                  </Menu.Item>
-                </Dropdown>
+                    <Menu.Item onSelect={() => menuAction("edit", t)}>
+                      <Pencil />
+                      Edit
+                    </Menu.Item>
+                    <Menu.Item
+                      className="red"
+                      onSelect={() => menuAction("delete", t)}
+                    >
+                      <Trash2 />
+                      Delete
+                    </Menu.Item>
+                  </Dropdown>
+                )}
               </article>
             ))
           )}
@@ -465,27 +481,36 @@ export default function Workspace() {
               </>
             ) : mode === "details" && selected ? (
               <>
-                <h3>{selected.title}</h3>
-                <p className="whitespace-pre-wrap">{selected.description}</p>
-                <div className="flex flex-wrap gap-4 items-center my-5">
-                  <Badge value={selected.status} />
-                  <span className="person">
-                    <Avatar name={selected.assignee} />
-                    {selected.assignee}
-                  </span>
-                  <time>{selected.deadline}</time>
-                </div>
-                <footer>
-                  <Button
-                    variant="outline"
-                    onClick={() => open("delete", selected)}
-                  >
-                    Delete
-                  </Button>
-                  <Button onClick={() => open("edit", selected)}>
-                    Edit task
-                  </Button>
-                </footer>
+                {manager || me.id === selected.assigneeId ? (
+                  <Collaboration
+                    key={selected.id}
+                    task={selected}
+                    me={me}
+                    update={update}
+                  />
+                ) : (
+                  <>
+                    <h3>{selected.title}</h3>
+                    <p>{selected.description}</p>
+                    <p>
+                      {selected.assignee} · {selected.status} ·{" "}
+                      {formatTime(selected.deadline)}
+                    </p>
+                  </>
+                )}
+                {manager && (
+                  <footer>
+                    <Button
+                      variant="outline"
+                      onClick={() => open("delete", selected)}
+                    >
+                      Delete
+                    </Button>
+                    <Button onClick={() => open("edit", selected)}>
+                      Edit task
+                    </Button>
+                  </footer>
+                )}
               </>
             ) : (
               <form
@@ -496,7 +521,11 @@ export default function Workspace() {
                   const data = {
                     title: value("title"),
                     description: value("description"),
-                    deadline: value("deadline"),
+                    deadline: value("deadline") + "+07:00",
+                    ...(selected &&
+                    value("deadline") !== localTime(selected.deadline)
+                      ? { deadline_reason: value("deadline_reason") }
+                      : {}),
                     status: codes[value("status") as Status],
                     assignee_id: Number(value("assignee")),
                   };
@@ -550,17 +579,24 @@ export default function Workspace() {
                     </select>
                   </label>
                   <label>
-                    Deadline
+                    Deadline (WIB)
                     <input
                       className="lit"
                       name="deadline"
-                      type="date"
-                      max="9999-12-31"
+                      type="datetime-local"
                       required
-                      defaultValue={selected?.deadline}
+                      defaultValue={
+                        selected ? localTime(selected.deadline) : undefined
+                      }
                     />
                   </label>
                 </div>
+                {selected && (
+                  <label>
+                    Reason if changing deadline
+                    <input className="lit" name="deadline_reason" />
+                  </label>
+                )}
                 <label>
                   Assignee
                   <select

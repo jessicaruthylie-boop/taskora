@@ -7,13 +7,19 @@ export const codes = {
   "In progress": "in_progress",
   Done: "done",
 } as const;
-export type User = { id: number; name: string };
+export type User = { id: number; name: string; role: "member" | "supervisor" };
 export type TaskResponse = {
   id: number;
   title: string;
   description: string;
   status: (typeof codes)[Status];
   deadline: string;
+  revision: number;
+  review_status:
+    | "not_submitted"
+    | "pending_review"
+    | "revision_required"
+    | "approved";
   assignee: User;
 };
 export function normalize(t: TaskResponse) {
@@ -35,4 +41,18 @@ export function errorText(e: unknown): string {
     if (typeof data?.message === "string") return data.message;
   }
   return "Could not reach the server. Check your connection and try again.";
+}
+
+export const formatTime = (value: string) =>
+  new Date(value).toLocaleString("en-GB", {
+    timeZone: "Asia/Jakarta",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }) + " WIB";
+export const localTime = (value: string) =>
+  new Date(Date.parse(value) + 7 * 3600000).toISOString().slice(0, 16);
+export function urgency(task: Task) {
+  if (task.status === "Done") return "";
+  const delta = Date.parse(task.deadline) - Date.now();
+  return delta < 0 ? "Overdue" : delta < 86400000 ? "Upcoming" : "";
 }
