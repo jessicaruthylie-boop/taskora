@@ -1,5 +1,7 @@
 # Taskora API
 
+Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the planned application routes below.
+
 ## REST contract
 
 Base path /api. JSON bodies and responses except 204. All routes require the session cookie except login and idempotent logout. No password hashes in responses.

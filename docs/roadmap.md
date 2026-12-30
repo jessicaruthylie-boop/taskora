@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 02 is complete. Part 03 requires explicit approval.**
+**Part 03 startup checks passed. PostgreSQL version verification is pending. Part 04 has not started.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -36,14 +36,15 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 03 — Project Initialization
 
-**Pending**
+**Awaiting Review** · [Local setup](../README.md)
 
-- [ ] Check Node.js, npm, Python, Git, and PostgreSQL versions and compatibility.
-- [ ] Define the repository structure and initialize Git.
-- [ ] Initialize Next.js.
-- [ ] Prepare a Python virtual environment and initialize FastAPI.
-- [ ] Prepare environment variables and Git ignore rules.
-- [ ] Verify both applications start.
+- [x] Check Node.js, npm, Python and Git.
+- [ ] Verify the PostgreSQL version and compatibility. No local service or psql was detected and Docker Desktop was unavailable.
+- [x] Define the repository structure and reuse the existing Git repository.
+- [x] Initialize Next.js.
+- [x] Prepare a Python virtual environment and initialize FastAPI.
+- [x] Prepare environment templates and Git ignore rules.
+- [x] Verify both applications start and the frontend forwards the health request.
 
 ## Part 04 — Database Development
 
