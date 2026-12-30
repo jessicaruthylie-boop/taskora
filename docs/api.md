@@ -1,12 +1,14 @@
 # Taskora API
 
-Part 04 readiness check: GET /api/ready requires no credentials or body. It reads both tables and returns 200 with `{"status":"ready"}` or 503 with `{"detail":"Database unavailable"}`. No task data or connection details are returned. Include it in Postman.
+GET /api/ready requires no credentials or body. It reads both tables and returns 200 with `{"status":"ready"}` or 503 with `{"message":"Database unavailable"}`. No task data or connection details are returned.
 
 Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the planned application routes below.
 
 ## REST contract
 
-Base path /api. JSON bodies and responses except 204. All routes require the session cookie except login and idempotent logout. No password hashes in responses.
+Base path /api. Health, readiness, login and idempotent logout are public. Other routes require the taskora_session HttpOnly cookie scoped to /api. All writes require Origin matching APP_ORIGIN (default http://localhost:3000). Cross-site writes return 403. Send application/json on login, creation and edits or receive 415. Login returns 503 if JWT_SECRET is missing or too short. Logout clears the browser cookie. Tokens already copied remain valid until expiry.
+
+Import the [Postman Collection](Taskora.postman_collection.json) using the [setup instructions](../README.md#backend-authentication-and-api-testing).
 
 | Method and path | Request | Success |
 | --- | --- | --- |

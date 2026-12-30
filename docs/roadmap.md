@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 04 is complete. Part 05 requires explicit approval.**
+**Part 05 is complete. Part 06 requires explicit approval.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -59,14 +59,14 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 05 — Backend Development
 
-**Pending**
+**Completed** · [API](api.md) · [Postman Collection](Taskora.postman_collection.json)
 
-- [ ] Implement request and response schemas.
-- [ ] Implement password hashing, login, and JWT validation.
-- [ ] Provide the user list endpoint.
-- [ ] Implement task CRUD and status updates.
-- [ ] Validate input and handle errors.
-- [ ] Test endpoints and document examples in the Postman Collection.
+- [x] Implement request and response schemas.
+- [x] Implement password hashing, login, and JWT validation.
+- [x] Provide the user list endpoint.
+- [x] Implement task CRUD and status updates.
+- [x] Validate input and handle errors.
+- [x] Test endpoints and document examples in the Postman Collection. HTTPX replay covered all 11 routes. Verify Postman runner scripts during QA.
 
 ## Part 06 — Frontend Development
 

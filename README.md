@@ -1,6 +1,6 @@
 # Taskora
 
-The project includes a Next.js startup page, FastAPI health checks and PostgreSQL setup scripts. Login and task endpoints are planned for Part 05.
+The project includes a Next.js startup page and a FastAPI backend with PostgreSQL, cookie-based JWT login and shared task management. The frontend workspace is planned for Part 06.
 
 ## Local setup
 
@@ -36,6 +36,14 @@ After provisioning, run these commands from backend. Stop if a command fails.
 ```
 
 The local demo accounts are ayu@example.com, raka@example.com and nia@example.com. Each uses the initial DEMO_PASSWORD with a separate Argon2id hash. Reseeding preserves existing accounts. Run tests only on this local development database. Test rows are rolled back. Restart FastAPI after changing environment settings and check [database readiness](http://127.0.0.1:8000/api/ready).
+
+## Backend authentication and API testing
+
+New installations generate JWT_SECRET during setup. For an existing backend/.env without JWT_SECRET, add a locally generated random secret of at least 32 bytes. Never share it. The default session lasts 30 minutes. APP_ORIGIN defaults to http://localhost:3000 without a trailing slash. Use this exact origin in the browser and on API writes. Use HTTPS origins outside local development.
+
+With the database seeded, run the backend as shown below. Import [Taskora API](docs/Taskora.postman_collection.json) into Postman. Set demoPassword locally to the DEMO_PASSWORD from backend/.env. Keep the collection's shared password value empty. Leave the cookie jar enabled and run the collection in order. The requests pick an assignee, create a sample task, update and delete it, then verify that logout returns the client to an unauthenticated state. Do not export populated credentials or cookies.
+
+From backend, run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` for database and API tests. See [request and response examples](docs/api.md).
 
 ## Start both services
 
