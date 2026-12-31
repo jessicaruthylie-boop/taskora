@@ -6,12 +6,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import auth, files, tasks, workspace
+from app import auth, chat, files, tasks, workspace
 from app.db import get_session, settings
 from app.models import Task, User
 
 app = FastAPI(title="Taskora API", version="0.1.0")
 app.include_router(auth.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")
 app.include_router(tasks.router, prefix="/api")
 app.include_router(workspace.router, prefix="/api")
 app.include_router(files.router, prefix="/api")

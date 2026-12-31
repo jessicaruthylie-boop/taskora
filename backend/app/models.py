@@ -16,6 +16,7 @@ class User(Base):
     __table_args__ = (CheckConstraint("role IN ('supervisor','member')", name="user_role"),)
     role: Mapped[str] = mapped_column(server_default="member")
     name: Mapped[str]
+    position: Mapped[str | None]
     email: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

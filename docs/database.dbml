@@ -5,6 +5,7 @@ Project Taskora {
 Table users {
   id integer [pk, increment]
   name text [not null]
+  position text
   email text [not null, unique]
   password_hash text [not null]
   created_at timestamptz [not null, default: `now()`]

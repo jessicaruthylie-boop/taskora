@@ -1,6 +1,6 @@
 # Taskora — Development Roadmap
 
-**Part 08 and the optional collaboration extension are implemented. Part 09 has not started.**
+**Part 09 is awaiting review. Part 10 has not started.**
 
 Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
@@ -116,15 +116,15 @@ Verified with eight backend tests, 29 HTTP requests covering 23 operations and E
 
 ## Part 09 — AI Chatbot Integration (Optional Bonus)
 
-**Pending**
+**Awaiting Review** · [Assistant verification](qa.md) · [Setup](../README.md#ask-taskora)
 
-- [ ] Obtain a decision to implement or skip the bonus after core verification.
-- [ ] Select an LLM provider and design the chatbot workflow.
-- [ ] Integrate the LLM through FastAPI and retrieve only relevant task data.
-- [ ] Implement the chat interface.
-- [ ] Verify answer accuracy and service failure handling.
-- [ ] Document the model, libraries, operation, and setup.
-- [ ] Verify AC-28 through AC-33.
+- [x] Obtain approval for the bonus and local Ollama runtime.
+- [x] Select Qwen2.5 1.5B and design the chatbot workflow.
+- [x] Integrate the LLM through FastAPI and retrieve only relevant task data.
+- [x] Implement the chat interface.
+- [x] Verify answer accuracy and service failure handling.
+- [x] Document the model, libraries, operation, and setup.
+- [x] Verify AC-28 through AC-33.
 
 ## Part 10 — Final Documentation & Submission
 

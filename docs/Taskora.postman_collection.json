@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taskora API",
-    "description": "Set both local password variables and select a small PNG for Upload. Run in order with cookies enabled. Only deletes the newly created test task.",
+    "description": "Set both local password variables and select a small PNG for Upload. Run in order with cookies enabled. Only deletes the newly created test task. Start Ollama with qwen2.5:1.5b for Ask Taskora. Skip that request for core-only testing.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -1522,6 +1522,73 @@
           "status": "No Content",
           "header": [],
           "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Ask Taskora",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"Berapa jumlah task yang sudah selesai?\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Assistant returns a completed count', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().answer).to.match(/^Task selesai: [0-9]+[.]$/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Completed count",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"Berapa jumlah task yang sudah selesai?\"}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"answer\": \"Task selesai: 1.\"}"
         }
       ]
     },

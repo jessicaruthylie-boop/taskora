@@ -80,3 +80,36 @@ Open [Taskora](http://localhost:3000). Both the [forwarded route](http://localho
 From frontend, run `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run build`. Use `npm.cmd start` to test the production build after stopping the development server.
 
 See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md) and [API contract](docs/api.md).
+
+## Ask Taskora
+
+The optional assistant uses [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) through the local [Ollama chat API](https://docs.ollama.com/api/chat). No cloud key or database migration is required. The rest of Taskora runs independently.
+
+### Local setup
+
+1. Start PostgreSQL, FastAPI and Next.js as described above. Install Ollama or use its official Windows portable archive. Keep the Ollama service on 127.0.0.1 port 11434. For a standard installation, start Ollama and run `ollama pull qwen2.5:1.5b` once.
+2. For this project's portable Windows setup, extract the executable and lib directory into `%LOCALAPPDATA%\TaskoraAI`. If the service is already running, skip startup. Otherwise run these commands in a dedicated PowerShell window and keep it open.
+
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'TaskoraAI'
+$env:OLLAMA_MODELS = Join-Path $dir 'models'
+$env:OLLAMA_HOST = '127.0.0.1:11434'
+$env:OLLAMA_NO_CLOUD = '1'
+& "$dir\ollama.exe" serve
+```
+
+3. In a second PowerShell window, download the model once if missing.
+
+```powershell
+& "$env:LOCALAPPDATA\TaskoraAI\ollama.exe" pull qwen2.5:1.5b
+```
+
+4. Sign in with either role. Select **Ask Taskora** next to the task heading, or the speech bubble on mobile. Try the suggested questions or enter `Siapa assignee dari task Review login?` using an existing task title. Each question stands alone. Answers are in Indonesian. Closing the dialog clears the last ten exchanges.
+
+### How it works
+
+Next.js sends one question to authenticated POST /api/chat. FastAPI uses HTTPX to send the question and fixed instructions to Ollama locally. Pydantic validates the classification. SQLAlchemy runs a predefined read-only query against the shared task list. The server formats the result directly. The model receives no query results, evidence or discussion records.
+
+Choose Penanggung jawab and replace the selected title before sending. Overdue tasks have a past deadline and are not Done. Supported questions cover unfinished tasks, in-progress tasks, overdue tasks, the number marked Done, today's deadlines in Asia/Jakarta and assignment by exact case-insensitive title. Duplicate titles return matching IDs and names. Task status determines completion independently of work review. The assistant cannot edit data. It can misunderstand unusual wording or extra filters. Use the task list for verification.
+
+CPU inference is selected for compatibility. A cold start may exceed the 20-second model timeout. For HTTP 503, confirm that Ollama is running, check the model with `ollama list` or the portable executable and retry after loading. Run the Postman collection's Ask Taskora request while signed in. The backend test suite mocks model responses and connection failure so it can run offline.

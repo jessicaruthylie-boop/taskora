@@ -13,6 +13,7 @@ erDiagram
       text password_hash
       timestamptz created_at
       text role
+      text position
     }
     tasks {
       integer id PK

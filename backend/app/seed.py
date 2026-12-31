@@ -4,6 +4,13 @@ from sqlalchemy.dialects.postgresql import insert
 from app.db import engine, settings
 from app.models import User
 
+POSITIONS = {
+    "supervisor@taskora.com": "Project Manager",
+    "jessica@taskora.com": "Frontend Developer",
+    "nia@taskora.com": "QA Engineer",
+    "raka@taskora.com": "Backend Developer",
+}
+
 USERS = [
     ("Dina Pratama", "supervisor@taskora.com"),
     ("Jessica", "jessica@taskora.com"),
@@ -29,7 +36,7 @@ def seed():
             secret = demo_secret(email)
             connection.execute(
                 insert(User).values(
-                    name=name, email=email,
+                    name=name, email=email, position=POSITIONS.get(email),
                     role="supervisor" if email == "supervisor@taskora.com" else "member",
                     password_hash=hasher.hash(secret.get_secret_value()),
                 ).on_conflict_do_nothing(index_elements=["email"])

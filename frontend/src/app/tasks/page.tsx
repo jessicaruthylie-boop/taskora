@@ -1,6 +1,7 @@
 "use client";
 
 import { Collaboration } from "@/components/collaboration";
+import { TaskAssistant } from "@/components/task-assistant";
 import { localTime, formatTime, urgency } from "@/lib/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DropdownMenu as Menu } from "radix-ui";
@@ -285,7 +286,14 @@ export default function Workspace() {
               {completed} of {tasks.length} completed
             </div>
           </div>
-          {manager && items && <NewTask open={() => open("new")} />}
+          <div className="task-actions">
+            {items && <TaskAssistant manager={manager} openTask={(id) => {
+              const task = items.find((item) => item.id === id);
+              if (task) open("details", task);
+              else announce("Task unavailable. Refresh the list.");
+            }} />}
+            {manager && items && <NewTask open={() => open("new")} />}
+          </div>
         </div>
         <div className="tools">
           <div className="search lit">

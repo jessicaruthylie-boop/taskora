@@ -86,3 +86,20 @@ Review states are not_submitted, pending_review, revision_required and approved.
 Files are limited to 5 MiB each. PNG and JPEG are decoded for validation with a 12 megapixel ceiling. PDF preview uses up to 1500 characters from page one. Encrypted PDFs, documents over 100 pages and certain active document features are rejected. No antivirus component is included. Use trusted demo files.
 
 Errors include 401 missing session, 403 wrong role or origin, 404 unknown task or unrelated child ID, 409 stale decision or invalid review transition, 413 oversized upload, 415 unsupported media and 422 invalid request. Never send actor IDs, roles or timestamps on behalf of another user.
+## POST /api/chat
+
+Both roles can ask one question about the shared task list. Send the session cookie, the configured Origin header and application/json. No task or conversation is written. The body accepts only a trimmed question of 1–500 characters.
+
+Example request
+
+```json
+{"question":"Berapa jumlah task yang sudah selesai?"}
+```
+
+Example 200 response
+
+```json
+{"answer":"Task selesai: 3."}
+```
+
+Answers are plain text. Unsupported questions receive usage guidance. Missing sessions return 401, disallowed origins 403, wrong content types 415, invalid questions 422 and unavailable or invalid model responses 503. Run the Ask Taskora request after login in the Postman collection.

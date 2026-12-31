@@ -27,3 +27,11 @@ The follow-up used a new production build with the UI fixes and the same isolate
 ## Remaining coverage
 
 Desktop viewport emulation does not verify physical touch devices. A physical phone, non-Chromium engines and a full assistive technology audit remain untested. Complete the acceptance checklist and repository review before submission.
+
+## Part 09 ? local assistant
+
+Nine backend tests passed, including authenticated chat, validation, a simulated Ollama outage followed by task retrieval, duplicate titles and midnight boundaries in WIB. Lint, type checking and production build passed in the isolated frontend copy.
+
+Live Qwen2.5 1.5B through Ollama 0.40.26 and FastAPI returned the expected results for AC-28 through AC-31 against a PostgreSQL transaction that was rolled back. A deletion request returned guidance. AC-32 was exercised by the outage test. The README documents operation, libraries, model and startup for AC-33.
+
+Chrome showed the same completed count as the dashboard for a member at 375 px. The dialog had no horizontal or vertical overflow for the short answer. The desktop page fit 1280 px. Newman passed supervisor login, Ask Taskora and logout (three assertions). The full collection was not rerun in this pass.
