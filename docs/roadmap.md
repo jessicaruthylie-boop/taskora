@@ -91,13 +91,13 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 08 — Testing & Quality Assurance
 
-**Pending**
+**Awaiting Review** · [Verification results and limitations](qa.md)
 
-- [ ] Test authentication, CRUD, and API behavior.
-- [ ] Check database integrity and invalid input handling.
+- [x] Test authentication, CRUD, and API behavior.
+- [x] Check database integrity and invalid input handling.
 - [ ] Test responsive layouts and keyboard access.
 - [ ] Review and refactor code.
-- [ ] Verify production builds.
+- [x] Verify the Next.js production build.
 - [ ] Check AC-01 through AC-27 and review mandatory documentation.
 
 ## Optional collaboration extension after mandatory QA
