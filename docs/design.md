@@ -122,3 +122,7 @@ flowchart TD
 ```
 
 See [architecture](architecture.md), [database](database.md) and [API contract](api.md).
+
+## Ask Taskora
+
+The Vintage Warm dialog uses a gold assistant icon, role-specific two-column prompts and a secondary group of shared questions. Keep the composer visible while messages scroll. Clear resets local state and cancels pending requests. Closing also drops context. Cards show a status badge, assignee, WIB deadline and a checklist meter only when measured. Opening a card closes chat and restores the existing task details flow. A failed request preserves the draft. Motion respects reduced-motion preferences.

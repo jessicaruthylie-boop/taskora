@@ -103,9 +103,11 @@ def identify(db, q, intent, kind, actor_id, context):
         if len(matches) > 1:
             return Answer(answer="Multiple matches. Specify the ID task: " + ", ".join(f"#{i}" for i in matches))
         result.task_id = matches[0]
-    if kind in ("assignee", "details", "remaining") and not result.task_id and not follow:
+    if kind in ("assignee", "details", "remaining") and not result.task_id:
         return Answer(answer="Please provide the exact task title or #ID.")
     if result.task_id:
+        return result
+    if kind == "unsupported":
         return result
     if kind not in WORKLOAD and not (kind == "pending_review" and "my review" in q.lower()) and re.search(r"\b(saya|milikku|my|me|mine|i am)\b", q, re.I):
         result.person_id = actor_id
@@ -113,7 +115,7 @@ def identify(db, q, intent, kind, actor_id, context):
     people = db.execute(select(User.id, User.name)).all()
     names = [p.id for p in people if any(re.search(r"\b"+re.escape(part)+r"\b", q, re.I) for part in p.name.split())]
     full = [p.id for p in people if p.name.casefold() in q.casefold()]
-    names = full or names
+    names = full if len(full) == 1 and len(names) == 1 else names
     if len(names) > 1:
         return Answer(answer="Which team member? Please give one full name.")
     if names:

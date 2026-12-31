@@ -1,5 +1,7 @@
 # Taskora QA review
 
+See [Part 10 verification](verification.md) for the final clean setup and complete collection run. Earlier sections describe the versions tested at each stage.
+
 Baseline `17aaec1` · 2026-12-31 · Windows
 
 ## Reproduction and results
@@ -35,3 +37,7 @@ Nine backend tests passed, including authenticated chat, validation, a simulated
 Live Qwen2.5 1.5B through Ollama 0.40.26 and FastAPI returned the expected results for AC-28 through AC-31 against a PostgreSQL transaction that was rolled back. A deletion request returned guidance. AC-32 was exercised by the outage test. The README documents operation, libraries, model and startup for AC-33.
 
 Chrome showed the same completed count as the dashboard for a member at 375 px. The dialog had no horizontal or vertical overflow for the short answer. The desktop page fit 1280 px. Newman passed supervisor login, Ask Taskora and logout (three assertions). The full collection was not rerun in this pass.
+
+Advanced Part 09 checks covered Qwen with the original four questions in both languages, a synthetic assignment, role-specific Chrome prompts, session reset and task navigation. Tests include offline inference errors, duplicate task titles, read-only handling and restricted collaboration. Browser checks used 375 and 1060 CSS pixels.
+
+The advanced verification run passed 15 backend tests, including Jakarta date boundaries and forged context. The live provider passed 11 checks in a rolled-back PostgreSQL transaction. Newman passed six assertions across login, completed count, Jessica's assignments, a follow-up on unfinished work, pending reviews and logout. The follow-up retained the same person ID. The complete collection was not replayed in this run. ESLint, TypeScript and the production build passed on a temporary frontend copy. Migration 0003 passed Alembic check. The updated six-table ERD was rendered with diagrams.net.

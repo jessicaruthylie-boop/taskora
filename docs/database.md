@@ -83,3 +83,5 @@ Every child belongs to one task and has an initiating user. Extension reviewers 
 Migration 0002 keeps existing accounts as members. It maps legacy dates to 23:59 Asia/Jakarta, preserving local calendar days. Deadlines and creation times are timezone-aware. SQLAlchemy updates tasks.updated_at on task edits. Downgrade discards collaboration rows, roles and clock times. Back up before any downgrade.
 
 Reviews, notes and messages are typed task_events. The author ID comes from the session and the role is captured at write time. Evidence is grouped by task revision. Submission advances the revision and locks further uploads until revision is requested. Reassignment advances the counter and invalidates pending decisions. Members assigned later can read that task's earlier history. Unrelated members cannot open the workspace.
+
+Migration 0003 adds nullable users.position and backfills the four demo profiles. It grants no permissions. New demo installations populate the field during seeding.

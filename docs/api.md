@@ -1,8 +1,8 @@
 # Taskora API
 
-GET /api/ready requires no credentials or body. It reads both tables and returns 200 with `{"status":"ready"}` or 503 with `{"message":"Database unavailable"}`. No task data or connection details are returned.
+GET /api/ready requires no credentials or body. It checks the users and tasks tables and returns 200 with `{"status":"ready"}` or 503 with `{"message":"Database unavailable"}`. No task data or connection details are returned.
 
-Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the application routes below.
+Startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. The Postman collection includes this route.
 
 ## REST contract
 
@@ -86,20 +86,19 @@ Review states are not_submitted, pending_review, revision_required and approved.
 Files are limited to 5 MiB each. PNG and JPEG are decoded for validation with a 12 megapixel ceiling. PDF preview uses up to 1500 characters from page one. Encrypted PDFs, documents over 100 pages and certain active document features are rejected. No antivirus component is included. Use trusted demo files.
 
 Errors include 401 missing session, 403 wrong role or origin, 404 unknown task or unrelated child ID, 409 stale decision or invalid review transition, 413 oversized upload, 415 unsupported media and 422 invalid request. Never send actor IDs, roles or timestamps on behalf of another user.
+
 ## POST /api/chat
 
-Both roles can ask one question about the shared task list. Send the session cookie, the configured Origin header and application/json. No task or conversation is written. The body accepts only a trimmed question of 1–500 characters.
-
-Example request
+Authenticated session cookie, configured Origin and application/json required. The body accepts a trimmed question of 1?500 characters and optional context copied from the preceding response. Filters are revalidated and never establish access. Unknown top-level fields are rejected.
 
 ```json
-{"question":"Berapa jumlah task yang sudah selesai?"}
+{"question":"Which ones are unfinished?","context":{"person_id":1,"task_id":null,"kind":"all"}}
 ```
 
-Example 200 response
+Example response for one fictional matching row
 
 ```json
-{"answer":"Task selesai: 3."}
+{"answer":"Unfinished: 1.\n#12 Review login ? 01/01/2031 15:00 WIB","summary":"Unfinished: 1.","cards":[{"id":12,"title":"Review login","status":"todo","deadline":"2031-01-01T15:00:00+07:00","assignee":"Jessica","assignee_id":1,"progress":null,"review":null}],"context":{"person_id":1,"task_id":null,"kind":"unfinished"}}
 ```
 
-Answers are plain text. Unsupported questions receive usage guidance. Missing sessions return 401, disallowed origins 403, wrong content types 415, invalid questions 422 and unavailable or invalid model responses 503. Run the Ask Taskora request after login in the Postman collection.
+Plain text answers are always present. Cards contain typed task references. A null percentage is unknown. Restricted or empty results omit private cards. Members can query shared task fields, with private projections scoped to assigned tasks. Team workload requires a supervisor. Unsupported questions, clarification and read-only guidance return 200. Authentication, origin, media type, validation, rate limit and provider failures return 401, 403, 415, 422, 429 and 503 respectively. Postman examples run after login with local Ollama available.

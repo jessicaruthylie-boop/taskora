@@ -109,8 +109,14 @@ def refine(question, intent):
     if re.search(r"deadline tugas tersebut|their deadlines|their due dates", q):
         return "all"
     count = re.search(r"berapa|jumlah|how many|number of|count", q)
+    if re.search(r"setiap anggota|each (team )?member|per member", q):
+        return "workload"
+    if re.search(r"how much time|berapa lama|time left", q):
+        return "remaining"
+    if re.search(r"job (title|position)|jabatan|posisi", q):
+        return "position"
     private = [
-        ("report", r"laporan|report|summari[sz]e.*(activity|week|today)|ringkas.*(tim|minggu|hari ini)|daily recap"),
+        ("report", r"laporan|reports?\b|summari[sz]e.*(activity|week|today)|ringkas.*(tim|minggu|hari ini)|daily recap"),
         ("risk", r"berpotensi|risiko|at risk|potential delay|might be late"),
         ("priority", r"priorit|sebaiknya|should i work"),
         ("least", r"paling sedikit|least|tambahan|additional task|more work"),
@@ -170,9 +176,9 @@ def refine(question, intent):
         ("total", r"jumlah seluruh|how many tasks|total (task|tugas)"),
         ("all", r"assigned to me|tanggung jawab saya|my tasks|tugas saya"),
     ]
-    if re.search(r"apa saja tugas|my assignments|tasks are assigned to me|my tasks|tanggung jawab saya|apa saja pekerjaan", q) and not re.search("belum|sedang|deadline|terlambat|selesai|hari ini|besok|overdue|progress", q):
+    if re.search(r"apa saja tugas|my assignments|tasks are assigned to me|my tasks|tanggung jawab saya|apa saja pekerjaan", q) and not re.search("belum|sedang|deadline|terlambat|selesai|hari ini|besok|overdue|progress|unfinished|done|complete|today|tomorrow|due", q):
         return "all"
-    if re.search(r"task|tugas|deadline|due|work|assignee|jabatan|posisi|position|progress|selesai|unfinished|overdue|who owns|yang belum", q):
+    if re.search(r"which ones|task|tugas|deadline|due|work|assignee|jabatan|posisi|position|progress|selesai|unfinished|overdue|who owns|yang belum", q):
         for kind, pattern in rules:
             if re.search(pattern, q):
                 return kind

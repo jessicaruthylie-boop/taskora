@@ -4,7 +4,7 @@ Taskora is a simple web application for managing shared tasks, responsibilities,
 
 ## Source and mandatory requirements
 
-The primary source is *Technical Test Software Developer Intern.pdf*, titled *Front-End & Back-End Developer Intern Technical Test*. The original was read from `C:\Users\lenovo\Downloads\Technical Test Software Developer Intern.pdf` outside the repository.
+The primary source is *Technical Test Software Developer Intern.pdf*, titled *Front-End & Back-End Developer Intern Technical Test*. The private source PDF is excluded from the package.
 
 | Source | Company requirement |
 | --- | --- |
@@ -33,7 +33,7 @@ These choices define the MVP and its quality checks. They include details left o
 - Seed demo users in PostgreSQL so login and assignee selection share the same accounts. Document demo access in the README.
 - Authenticate with email and password. Store password hashes. Issue expiring JWTs and validate them on protected endpoints. Logout ends the local session.
 - All users see the task list and basic details. Supervisors have full CRUD. Members may change status and contribute only to their assigned tasks. Only supervisors and the current assignee can access collaboration data.
-- Keep secrets outside version control. Decide token storage and the detailed authentication flow during Part 02.
+- Keep secrets outside version control. Use an HttpOnly JWT cookie and validate the user in PostgreSQL.
 
 ### Task rules
 
@@ -44,7 +44,11 @@ These choices define the MVP and its quality checks. They include details left o
 - A task is overdue when its deadline precedes the current instant and its status is not Done. Derive this condition without storing another status.
 - Confirm deletion before permanently removing a task.
 
-## Optional project extension\n\nSupervisor review, evidence, task discussion, progress tracking and extension requests were approved after MVP integration. These are project enhancements, separate from the company chatbot bonus. The supervisor demo exercises the original CRUD acceptance criteria.\n\n## Scope boundaries
+## Optional project extension
+
+Supervisor review, evidence, task discussion, progress tracking and extension requests were approved after MVP integration. These are project enhancements, separate from the company chatbot bonus. The supervisor demo exercises the original CRUD acceptance criteria.
+
+## Scope boundaries
 
 The MVP covers authentication, shared task CRUD, status updates, assignment, deadlines, persistence, and required documentation. Search, status or assignee filters, summaries, overdue indicators, sorting, and toast notifications are optional enhancements. Defer pagination, Kanban, and light mode.
 
@@ -52,7 +56,7 @@ Exclude registration, password recovery, email verification, OAuth, role managem
 
 ## Optional company bonus
 
-Pages 2–3 describe an LLM chatbot integrated through the backend. Answer questions using actual task data. Examples cover unfinished tasks, completed counts, deadlines today, and assignment by title. Select a provider in Part 09 if approved. Keep API keys on the backend and core features independent of AI availability.
+Pages 2–3 describe an LLM chatbot integrated through the backend. Answer questions using actual task data. Examples cover unfinished tasks, completed counts, deadlines today, and assignment by title. Part 09 uses local Ollama with Qwen2.5 1.5B. Keep API keys on the backend and core features independent of AI availability.
 
 If implemented, the README must explain how the chatbot works, which model and libraries it uses, and how to run it.
 

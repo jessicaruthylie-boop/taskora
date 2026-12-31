@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taskora API",
-    "description": "Set both local password variables and select a small PNG for Upload. Run in order with cookies enabled. Only deletes the newly created test task. Start Ollama with qwen2.5:1.5b for Ask Taskora. Skip that request for core-only testing.",
+    "description": "Set both local password variables and select a small PNG for Upload. Run in order with cookies enabled. Only deletes the newly created test task. Start Ollama with qwen2.5:1.5b for Ask Taskora. Skip all four assistant requests for core-only testing.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -961,7 +961,7 @@
             "src": null
           }
         },
-        "description": "Select a local PNG (5 MiB maximum) in Body > binary.",
+        "description": "Select docs/taskora-erd.png or another local PNG (5 MiB maximum) in Body > binary.",
         "header": [
           {
             "key": "Origin",
@@ -996,7 +996,7 @@
                 "src": null
               }
             },
-            "description": "Select a local PNG (5 MiB maximum) in Body > binary.",
+            "description": "Select docs/taskora-erd.png or another local PNG (5 MiB maximum) in Body > binary.",
             "header": [
               {
                 "key": "Origin",
@@ -1588,7 +1588,210 @@
               "value": "application/json"
             }
           ],
-          "body": "{\"answer\": \"Task selesai: 1.\"}"
+          "body": "{\"answer\": \"Task selesai: 1.\", \"cards\": [], \"summary\": null, \"context\": {\"kind\": \"completed_count\", \"person_id\": null, \"task_id\": null}}"
+        }
+      ]
+    },
+    {
+      "name": "Assistant assignments",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"Apa saja tugas Jessica?\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Validated response', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().cards).to.be.an('array');",
+              "});",
+              "pm.collectionVariables.set('chatContext', JSON.stringify(pm.response.json().context));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Empty matching list",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"Apa saja tugas Jessica?\"}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"answer\": \"No matching tasks / Tidak ada tugas yang cocok.\", \"cards\": [], \"summary\": null, \"context\": {\"person_id\": 1, \"task_id\": null, \"kind\": \"all\"}}"
+        }
+      ]
+    },
+    {
+      "name": "Assistant follow-up",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\":\"Which ones are unfinished?\",\"context\":{{chatContext}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Validated response', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().cards).to.be.an('array');",
+              "});",
+              "pm.collectionVariables.unset('chatContext');"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Empty matching list",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\":\"Which ones are unfinished?\",\"context\":{{chatContext}}}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"answer\": \"No matching tasks / Tidak ada tugas yang cocok.\", \"cards\": [], \"summary\": null, \"context\": {\"person_id\": 1, \"task_id\": null, \"kind\": \"unfinished\"}}"
+        }
+      ]
+    },
+    {
+      "name": "Assistant pending reviews",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"Which tasks need my review?\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Validated response', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().cards).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Empty matching list",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"Which tasks need my review?\"}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"answer\": \"No matching tasks / Tidak ada tugas yang cocok.\", \"cards\": [], \"summary\": null, \"context\": {\"person_id\": null, \"task_id\": null, \"kind\": \"pending_review\"}}"
         }
       ]
     },

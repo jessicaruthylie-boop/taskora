@@ -11,7 +11,7 @@ flowchart LR
   H[Alembic] --> G
 ```
 
-## Proposed structure for Part 03
+## Repository structure
 
 ```text
 frontend/
@@ -21,12 +21,15 @@ frontend/
 backend/
   app/
     main.py         application entry
-    api/            auth, users and tasks routes
-    core/           settings and authentication
-    db/             connection and session lifecycle
-    models/         SQLAlchemy entities
-    schemas/        Pydantic request and response types
-    services/       task rules and authentication operations
+    auth.py         login, session validation and logout
+    db.py           settings, engine and sessions
+    models.py       SQLAlchemy entities
+    schemas.py      Pydantic contracts
+    tasks.py        shared list, assignment and task changes
+    workspace.py    collaboration and review rules
+    files.py        evidence validation and downloads
+    chat*.py        language model, authorized queries and reports
+    seed.py         demo users and professional positions
   alembic/          schema migrations
   tests/            endpoint and persistence tests
 docs/               design and contracts
@@ -44,3 +47,9 @@ Browser (Next.js) → same-origin /api route forwarded to FastAPI → SQLAlchemy
 2. Validate signature with a fixed algorithm, expiry and user on every protected call. Check the configured Origin on browser mutations including login and logout. Reject foreign origins and cross-site requests. Require JSON on body-bearing writes. Document trusted Origin and cookie handling in Postman.
 3. GET /auth/me restores the current user. On protected 401 clear private client state and prompt for login. Treat network failures separately and offer Retry.
 4. Logout expires the same cookie and clears cached data. No refresh tokens or server revocation list in the MVP. A copied token remains usable until expiry.
+
+## Ask Taskora
+
+The browser sends the current question and optional prior filters to FastAPI. Authentication and the per-user quota run before inference. The local classifier sees the question and a static instruction set. It never receives database credentials, session cookies, prior conversations or the user table. The backend combines validated intent with explicit dates, negation and names. The previous filter is a hint, never a permission.
+
+The public projection selects shared fields. For collaboration the database role and current assignee constrain task IDs before loading related rows. PostgreSQL holds a shared row lock while those rows are collected. Only authorized excerpts or computed recommendation candidates may enter a second local selection step. The response uses validated indexes, deterministic numbers and text rendered by React. No generated SQL or file bytes enter the pipeline. Read-only reports require no new persistence beyond the user position.

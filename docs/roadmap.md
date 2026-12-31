@@ -1,8 +1,8 @@
 # Taskora — Development Roadmap
 
-**Part 09 is awaiting review. Part 10 has not started.**
+**Part 10 is ready for developer review. External submission is pending.**
 
-Follow [agent instructions](../AGENTS.md) and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
+Follow the project instructions and the [approved scope and acceptance criteria](context.md). Work on one part at a time. Verify results before checking off work, record important decisions, and obtain approval before advancing. Mandatory work takes priority.
 
 Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped, and Blocked.
 
@@ -70,7 +70,7 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 06 — Frontend Development
 
-**Completed** · [Preview instructions](../README.md#frontend-preview)
+**Completed** · [Preview instructions](../README.md#start-both-services)
 
 - [x] Implement the design system and layouts.
 - [x] Build login and task management screens with local demo data.
@@ -91,14 +91,14 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 ## Part 08 — Testing & Quality Assurance
 
-**Awaiting Review** · [Verification results and limitations](qa.md)
+**Completed** · [Verification results and limitations](qa.md)
 
 - [x] Test authentication, CRUD, and API behavior.
 - [x] Check database integrity and invalid input handling.
 - [x] Test responsive layouts and keyboard access for task details, tab navigation and focus return.
-- [ ] Review and refactor code.
+- [x] Review API and UI integration and address the responsive layout and keyboard findings.
 - [x] Verify the Next.js production build.
-- [ ] Check AC-01 through AC-27 and review mandatory documentation.
+- [x] Review AC-01 through AC-27 and record [evidence and limits](verification.md).
 
 ## Optional collaboration extension after mandatory QA
 
@@ -116,7 +116,7 @@ Verified with eight backend tests, 29 HTTP requests covering 23 operations and E
 
 ## Part 09 — AI Chatbot Integration (Optional Bonus)
 
-**Awaiting Review** · [Assistant verification](qa.md) · [Setup](../README.md#ask-taskora)
+**Completed** · [Assistant verification](qa.md) · [Setup](../README.md#ask-taskora)
 
 - [x] Obtain approval for the bonus and local Ollama runtime.
 - [x] Select Qwen2.5 1.5B and design the chatbot workflow.
@@ -126,17 +126,23 @@ Verified with eight backend tests, 29 HTTP requests covering 23 operations and E
 - [x] Document the model, libraries, operation, and setup.
 - [x] Verify AC-28 through AC-33.
 
+- [x] Extend the assistant with scoped collaboration queries, bounded follow-ups, reports and workload indicators.
+- [x] Verify role-specific prompts and task detail navigation in Chrome.
+- [x] Document assistant limitations and obtain approval to enter Part 10.
+
 ## Part 10 — Final Documentation & Submission
 
-**Pending**
+**Awaiting Review** · [Verification](verification.md)
 
-- [ ] Finalize README.md and environment configuration examples.
-- [ ] Finalize the Postman Collection and export the verified ERD.
-- [ ] Test setup instructions from a clean environment where possible.
-- [ ] Review repository contents and check for secrets.
-- [ ] Verify all mandatory deliverables and any bonus documentation.
-- [ ] Prepare the demonstration and interview notes.
-- [ ] Complete the final submission review.
+- [x] Finalize README.md and environment configuration examples.
+- [x] Finalize the Postman Collection and export the verified ERD.
+- [x] Test setup instructions from a clean environment where possible.
+- [x] Review repository contents and check for secrets.
+- [x] Verify all mandatory deliverables and any bonus documentation.
+- [x] Prepare the demonstration and interview notes.
+- [x] Complete the final submission review.
+
+- [ ] Developer review and external submission.
 
 ## Submission readiness
 
