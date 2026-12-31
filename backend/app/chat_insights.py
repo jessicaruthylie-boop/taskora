@@ -97,6 +97,7 @@ def insights(db, cards, kind, q, now):
         action = ("Clarify the blocker" if blocked else "Follow up on review" if c.review == "pending_review"
                   else "Address revisions" if c.review == "revision_required" else "Check the deadline and next step")
         ranked.append((c, f"#{c.id} · {action} ({', '.join(reasons) or 'next deadline'})"))
+    db.close()
     ranked.sort(key=lambda pair: (pair[0].deadline >= now, pair[0].deadline))
     if kind == "report":
         recent = sorted(events, key=lambda e: e.created_at, reverse=True)

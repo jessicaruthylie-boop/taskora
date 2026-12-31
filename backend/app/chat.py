@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
+from sqlalchemy.orm import load_only
 
 from app.auth import Db
 from app.models import Task, User
@@ -39,7 +40,7 @@ class Answer(BaseModel):
     answer: str
     cards: list[Card] = Field(default_factory=list)
     context: Context | None = None
-    suggestions: list[str] = Field(default_factory=list)
+    summary: str | None = None
 
 
 def card(task, name):
@@ -82,7 +83,7 @@ def identify(db, q, intent, kind, actor_id, context):
     else:
         title = ""
     if kind == "assignee":
-        english = re.search(r"(?:who owns|who is responsible for|who is assigned to)\s+(?:the )?(?:task )?(.+?)[?.!]*$", q, re.I)
+        english = re.search(r"(?:who owns|who is the assignee (?:of|for)|who is responsible for|who is assigned to)\s+(?:the )?(?:task )?(.+?)[?.!]*$", q, re.I)
         if english:
             title = english[1].strip(' "[]“”')
     follow = context and re.search(r"tersebut|tadi|mereka|itu\b|mana yang|which (ones|of)|their|those|them\b|its\b|that task|dari tadi", q, re.I)
@@ -106,7 +107,7 @@ def identify(db, q, intent, kind, actor_id, context):
         return Answer(answer="Please provide the exact task title or #ID.")
     if result.task_id:
         return result
-    if re.search(r"\b(saya|milikku|my|me|mine|i am)\b", q, re.I):
+    if kind not in WORKLOAD and not (kind == "pending_review" and "my review" in q.lower()) and re.search(r"\b(saya|milikku|my|me|mine|i am)\b", q, re.I):
         result.person_id = actor_id
         return result
     people = db.execute(select(User.id, User.name)).all()
@@ -118,9 +119,9 @@ def identify(db, q, intent, kind, actor_id, context):
     if names:
         result.person_id = names[0]
     elif (intent.person and intent.person.casefold() in q.casefold()
-          and intent.person.lower() not in ("team", "tim", "all", "everyone", "saya", "me", "members", "supervisor")) or re.search(
+          and intent.person.lower() not in ("team", "tim", "all", "everyone", "saya", "me", "members", "supervisor", "my", "i", "the team", "member", "user", "you", "them")) or re.search(
             r"(?:assigned to|dikerjakan oleh|milik|dikerjakan|tugas|tasks for)\s+(?!yang\b|hari\b|selesai\b|besok\b|tersebut\b|tim\b)[A-Z][a-z]+[?.!]*$", q):
-        if not follow:
+        if not follow and kind not in WORKLOAD:
             return Answer(answer="Unknown team member. Please check the name.")
     return result
 
@@ -131,7 +132,7 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
     q = data.question
     if sensitive(q):
         return Answer(answer="Please ask about tasks without secrets or system instructions.")
-    if re.search(r"\b(delete|create|remove|assign|reassign|approve|change|modify|hapus|buatkan task|buat tugas|ubah|ganti|setujui|pindahkan|execute|drop|update task)\b", q, re.I):
+    if re.search(r"\b(delete|create|remove|assign|reassign|approve|change|modify|hapus|buatkan task|buat tugas|ubah|ganti|setujui|pindahkan|execute|drop|update task|mark .*done|reject|edit|tambah(kan)?|perbarui|tolak|tandai|update the|set deadline)\b", q, re.I):
         return Answer(answer="Read only. Use the authorized Taskora interface to make changes.")
     actor_id = actor.id
     db.close()
@@ -151,6 +152,12 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
         supervisor = db.scalar(select(User.role).where(User.id == actor_id)) == "supervisor"
         if not supervisor:
             query = query.where(Task.assignee_id == actor_id)
+        query = query.with_for_update(read=True, of=Task)
+    else:
+        columns = [Task.id, Task.title, Task.assignee_id, Task.deadline, Task.status]
+        if kind == "details":
+            columns.append(Task.description)
+        query = query.options(load_only(*columns))
     if kind in WORKLOAD and db.scalar(select(User.role).where(User.id == actor_id)) != "supervisor":
         return Answer(answer="Team workload reports require supervisor access.")
     if ctx.person_id and kind not in WORKLOAD:
@@ -184,6 +191,7 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
             return Answer(answer=text, cards=picks, context=ctx)
         lines, matched = collaboration(db, cards, kind, q.lower(), now, ctx.person_id)
         if kind in ("discussion", "activity") and len(lines) > 1:
+            db.close()
             lines = highlights(lines, "an extractive recap of recent discussion or activity")
             lines.insert(0, "Selected highlights · newest first")
         return Answer(answer="\n".join(lines) or "No matching records in your authorized tasks.",
@@ -200,4 +208,4 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
     else:
         text = f"{kind.replace('_', ' ').capitalize()}: {len(cards)}."
     lines = [f"#{c.id} {c.title} · {c.deadline:%d/%m/%Y %H:%M} WIB" for c in cards]
-    return Answer(answer="\n".join([text, *lines]), cards=cards, context=ctx)
+    return Answer(answer="\n".join([text, *lines]), cards=cards, context=ctx, summary=text)

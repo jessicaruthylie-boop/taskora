@@ -72,7 +72,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         with patch("app.chat.classify") as classify:
             async def ask(kind):
                 classify.return_value = Intent(kind=kind, title="Chat QA")
-                question["question"] = "Siapa assignee dari task Chat QA?" if kind == "assignee" else "Show results"
+                question["question"] = "Siapa assignee dari task Chat QA?" if kind == "assignee" else "Show task results"
                 response = await c.post(url, json=question)
                 self.assertEqual(response.status_code, 200)
                 return response.json()["answer"]

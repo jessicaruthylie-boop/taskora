@@ -98,6 +98,16 @@ def safe(text):
 def refine(question, intent):
     """Disambiguate negation, time windows and count vs list for the small model."""
     q = question.casefold()
+    if re.search(r"weather|cuaca|football|recipe|resep|capital of|ibu kota|tell me a joke|puisi", q):
+        return "unsupported"
+    if re.search(r"\b(who owns|who is the assignee|siapa (assignee|penanggung jawab))", q):
+        return "assignee"
+    if re.search(r"\b(who changed|who last|siapa yang terakhir|last updated)", q):
+        return "activity"
+    if re.search(r"how many (tasks|assignments)( are there)?( in total)?[?!.]*$", q):
+        return "total"
+    if re.search(r"deadline tugas tersebut|their deadlines|their due dates", q):
+        return "all"
     count = re.search(r"berapa|jumlah|how many|number of|count", q)
     private = [
         ("report", r"laporan|report|summari[sz]e.*(activity|week|today)|ringkas.*(tim|minggu|hari ini)|daily recap"),
@@ -112,7 +122,7 @@ def refine(question, intent):
         ("team_progress", r"(progress|progres|penyelesaian|completion).*(tim|team|seluruh)|team.*(progress|completion)"),
         ("notes", r"perkembangan pekerjaan.*hari ini"),
         ("in_progress", r"sedang saya kerjakan|currently working"),
-        
+
         ("extensions", r"extension|perpanjangan"),
         ("deadline_changes", r"perubahan deadline|deadline changes|deadline history"),
         ("instructions", r"instruksi|instruction"),
@@ -160,7 +170,7 @@ def refine(question, intent):
         ("total", r"jumlah seluruh|how many tasks|total (task|tugas)"),
         ("all", r"assigned to me|tanggung jawab saya|my tasks|tugas saya"),
     ]
-    if re.search(r"apa saja tugas|my assignments|tasks are assigned to me|tugas (?:milik )?[A-Z][a-z]+[?.!]*$|tasks (?:for|assigned to) |my tasks|tanggung jawab saya|apa saja pekerjaan", question) and not re.search("belum|sedang|deadline|terlambat|selesai|hari ini|besok|overdue|progress", q):
+    if re.search(r"apa saja tugas|my assignments|tasks are assigned to me|my tasks|tanggung jawab saya|apa saja pekerjaan", q) and not re.search("belum|sedang|deadline|terlambat|selesai|hari ini|besok|overdue|progress", q):
         return "all"
     if re.search(r"task|tugas|deadline|due|work|assignee|jabatan|posisi|position|progress|selesai|unfinished|overdue|who owns|yang belum", q):
         for kind, pattern in rules:
@@ -168,4 +178,6 @@ def refine(question, intent):
                 return kind
     if re.search(r"tasks? (?:assigned to|for)|tugas (?:milik|dari)|assignments|tugas.*tanggung jawab", q):
         return "all"
+    if not re.search(r"task|tugas|project|pekerjaan|work|deadline|due|progress|team|tim|siapa|assigned|status|which ones|yang belum|#|how many|assignee", q) and intent.kind not in ("position", "change"):
+        return "unsupported"
     return intent.kind
