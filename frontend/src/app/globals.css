@@ -479,7 +479,7 @@ h1 {
 }
 .record {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 16% 17% 15% 44px;
+  grid-template-columns: minmax(0, 1fr) 16% 17% max(166px, 15%) 44px;
   align-items: center;
   gap: 8px;
   padding: 13px 12px 13px 24px;

@@ -95,7 +95,7 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 - [x] Test authentication, CRUD, and API behavior.
 - [x] Check database integrity and invalid input handling.
-- [ ] Test responsive layouts and keyboard access.
+- [x] Test responsive layouts and keyboard access for task details, tab navigation and focus return.
 - [ ] Review and refactor code.
 - [x] Verify the Next.js production build.
 - [ ] Check AC-01 through AC-27 and review mandatory documentation.

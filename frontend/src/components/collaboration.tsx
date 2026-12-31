@@ -256,7 +256,17 @@ export function Collaboration({
       </div>
       <nav aria-label="Task sections">
         {tabs.map((t) => (
-          <button key={t} aria-pressed={t === tab} onClick={() => choose(t)}>
+          <button
+            key={t}
+            aria-pressed={t === tab}
+            onFocus={(event) =>
+              event.currentTarget.scrollIntoView({
+                block: "nearest",
+                inline: "nearest",
+              })
+            }
+            onClick={() => choose(t)}
+          >
             {t}
           </button>
         ))}

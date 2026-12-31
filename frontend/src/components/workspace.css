@@ -9,6 +9,9 @@
   flex-wrap: wrap;
 }
 .collab nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
   border-bottom: 1px solid var(--line);
   margin: 10px 0 18px;
 }
@@ -19,6 +22,8 @@
   cursor: pointer;
 }
 .collab nav button {
+  flex: 0 0 auto;
+  outline-offset: -3px;
   border-bottom: 2px solid transparent;
   color: #bbb;
 }
@@ -81,7 +86,7 @@
   color: #ffd080;
 }
 .record time {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .collab button:hover {
   color: #edbd77;
@@ -97,6 +102,8 @@
     gap: 2px;
   }
   .collab nav button {
+    flex-grow: 1;
+    padding-inline: 3px;
     font-size: 13px;
   }
 }

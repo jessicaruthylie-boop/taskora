@@ -16,6 +16,14 @@ The supervisor created and assigned a task. The member posted a comment, request
 
 At 1280 × 800 the deadline icon and date occupied separate lines. At 375 × 812 the Activity tab wrapped onto a second row. Both remained visible. The 1024 × 800 evidence preview was readable with vertical scrolling.
 
+## Part 08 follow-up
+
+The follow-up used a new production build with the UI fixes and the same isolated database. Lint, TypeScript and the build completed. Next.js ignored a lockfile outside the project.
+
+- Chrome kept the calendar and timestamp together at 320, 375, 800, 1024 and 1280 CSS pixels. All five tabs fit at 375, 414 and 800 pixels. At 320 pixels the tab strip scrolled 50 pixels to reveal Activity on focus.
+- Enter opened task details, Tab reached Activity, Enter selected it and Escape restored focus to the task. Reduced motion was emulated and the tab transition duration was zero. Native validation blocked a whitespace-only title.
+- Edge rejected an earlier proposed deadline and uploaded a JPEG. In Chrome the supervisor rejected the extension, opened the JPEG preview and requested a revision. The member uploaded a PDF and submitted version 2. The supervisor could read the expected sample text. The deadline stayed unchanged and the activity log included the rejection and resubmission.
+
 ## Remaining coverage
 
-Repeat keyboard-only navigation, reduced motion, rejection and revision flows, JPEG and PDF previews and validation errors in the live UI. Check other browsers and physical mobile devices. Complete the acceptance checklist and repository review before submission.
+Desktop viewport emulation does not verify physical touch devices. A physical phone, non-Chromium engines and a full assistive technology audit remain untested. Complete the acceptance checklist and repository review before submission.
