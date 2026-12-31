@@ -1,4 +1,4 @@
-export const people = ["Ayu Putri", "Raka Adi", "Nia Sari"];
+export const people = ["Jessica", "Raka Adi", "Nia Sari"];
 export const statuses = ["To do", "In progress", "Done"] as const;
 export type Status = (typeof statuses)[number];
 export type Task = {

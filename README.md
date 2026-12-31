@@ -39,15 +39,15 @@ After provisioning, run these commands from backend. Stop if a command fails.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-For ayu@example.com, use AYU_PASSWORD when set, otherwise use DEMO_PASSWORD. Changing local settings alone does not reset an existing password hash.
+For jessica@taskora.com, use JESSICA_PASSWORD when set, otherwise use DEMO_PASSWORD. Changing local settings alone does not reset an existing password hash.
 
-The local demo accounts are ayu@example.com, raka@example.com and nia@example.com. Each uses the initial DEMO_PASSWORD with a separate Argon2id hash. Reseeding preserves existing accounts. Run tests only on this local development database. Test rows are rolled back. Restart FastAPI after changing environment settings and check [database readiness](http://127.0.0.1:8000/api/ready).
+The other local demo accounts are raka@taskora.com and nia@taskora.com. Each uses the initial DEMO_PASSWORD with a separate Argon2id hash. Reseeding preserves existing accounts. Run tests only on this local development database. Test rows are rolled back. Restart FastAPI after changing environment settings and check [database readiness](http://127.0.0.1:8000/api/ready).
 
 ## Collaboration walkthrough
 
 1. For an existing installation, update dependencies, set a distinct random SUPERVISOR_PASSWORD in backend/.env, run Alembic upgrade head and seed again. Migration 0002 adds roles and collaboration tables without resetting existing accounts.
-2. Sign in as supervisor@example.com with SUPERVISOR_PASSWORD. Create a task for Ayu Putri with a WIB deadline. The supervisor can manage all tasks.
-3. Use a separate private browser window for ayu@example.com with DEMO_PASSWORD. Open the task title. Request an extension in Overview, record work in Progress, or exchange messages in Discussion.
+2. Sign in as supervisor@taskora.com with SUPERVISOR_PASSWORD. Create a task for Jessica with a WIB deadline. The supervisor can manage all tasks.
+3. Use a separate private browser window for jessica@taskora.com with JESSICA_PASSWORD (or DEMO_PASSWORD if unset). Open the task title. Request an extension in Overview, record work in Progress, or exchange messages in Discussion.
 4. Upload PNG, JPEG or PDF in Evidence, then explicitly submit. Use Refresh workspace on the supervisor side. Decide the extension and review the numbered submission. Requesting revisions requires new evidence for the next submission. Approval never changes the task status automatically.
 5. Verify both identities in Activity. Signing in as a different member still shows basic task data but restricts the collaboration workspace.
 
@@ -55,7 +55,7 @@ The local demo accounts are ayu@example.com, raka@example.com and nia@example.co
 
 New installations generate JWT_SECRET during setup. For an existing backend/.env without JWT_SECRET, add a locally generated random secret of at least 32 bytes. Never share it. The default session lasts 30 minutes. APP_ORIGIN defaults to http://localhost:3000 without a trailing slash. Use this exact origin in the browser and on API writes. Use HTTPS origins outside local development.
 
-With the database seeded, run the backend as shown below. Import [Taskora API](docs/Taskora.postman_collection.json) into Postman. Set demoPassword and supervisorPassword locally from the matching backend/.env secrets. Select a small local PNG in the Upload request (Body > binary). Keep both variables private. Keep the collection's shared password value empty. Leave the cookie jar enabled and run the collection in order. The requests pick an assignee, create a sample task, update and delete it, then verify that logout returns the client to an unauthenticated state. Do not export populated credentials or cookies.
+With the database seeded, run the backend as shown below. Import [Taskora API](docs/Taskora.postman_collection.json) into Postman. Set demoPassword to JESSICA_PASSWORD (or DEMO_PASSWORD if unset) and supervisorPassword to SUPERVISOR_PASSWORD locally. Select a small local PNG in the Upload request (Body > binary). Keep both variables private. Keep the collection's shared password value empty. Leave the cookie jar enabled and run the collection in order. The requests pick an assignee, create a sample task, update and delete it, then verify that logout returns the client to an unauthenticated state. Do not export populated credentials or cookies.
 
 From backend, run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` for database and API tests. See [request and response examples](docs/api.md).
 

@@ -8,7 +8,7 @@ Baseline `17aaec1` · 2026-12-31 · Windows
 2. Create a fresh Python environment, install requirements and run pip check. Initialize an isolated PostgreSQL cluster on port 55439. Adapt the local setup helper in memory for that port and temporary credentials. Run Alembic upgrade, migration checks, seed and backend tests. All eight tests passed. Existing runtimes were reused. This does not verify a fresh Windows installation or the interactive password prompt.
 3. Open the six-table schema in diagrams.net. Compare the draw.io cell labels and edge endpoints with the migrated database. All 47 application column names and 10 foreign keys matched. Alembic metadata was excluded. This comparison does not check every constraint or type.
 4. In Postman Desktop 11.94.0, use the Lightweight API Client to send GET /api/ready. The result was HTTP 200 with status ready. Without an account this client cannot run a collection.
-5. Run the [collection](Taskora.postman_collection.json) in order via Newman with cookies enabled. Supply supervisorPassword and demoPassword privately from the seeded supervisor and Ayu accounts. Use AYU_PASSWORD for Ayu if configured, otherwise DEMO_PASSWORD. Set Upload to a local PNG. All 29 assertions passed, including the expected 401 after logout. The collection creates and removes a test task.
+5. Run the [collection](Taskora.postman_collection.json) in order via Newman with cookies enabled. Supply supervisorPassword and demoPassword privately from the seeded supervisor and Jessica accounts. Use JESSICA_PASSWORD for Jessica if configured, otherwise DEMO_PASSWORD. Set Upload to a local PNG. All 29 assertions passed, including the expected 401 after logout. The collection creates and removes a test task.
 
 ## Edge walkthrough
 

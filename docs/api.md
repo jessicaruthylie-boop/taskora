@@ -31,7 +31,7 @@ Task input example. Status may be omitted on create to use Todo. PATCH preserves
 Task response example. The nested assignee is also the User shape. Use its id to preselect the editor value.
 
 ```json
-{"id":18,"review_status":"not_submitted","revision":0,"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2031-01-01T15:00:00+07:00","assignee":{"id":2,"name":"Ayu Putri","role":"member"}}
+{"id":18,"review_status":"not_submitted","revision":0,"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2031-01-01T15:00:00+07:00","assignee":{"id":2,"name":"Jessica","role":"member"}}
 ```
 
 Return 401 for invalid credentials or sessions, 403 for rejected origins, 404 for missing tasks, 422 for invalid input including unknown assignee, and 500 for unexpected failures without internal details. Roll back failed writes. Use a message and optional field map.
@@ -48,10 +48,10 @@ The test requires login, task CRUD, status changes and user listing. The exact r
 
 | Endpoint | Purpose and sample request | Response example | Expected client errors |
 | --- | --- | --- | --- |
-| POST /auth/login | Validate email and nonempty password. `{"email":"ayu@example.com","password":"<demo-password>"}` | 200 `{"id":2,"name":"Ayu Putri","role":"member"}` with session cookie | 401, 403, 422 |
-| GET /auth/me | Restore session, no body | 200 `{"id":2,"name":"Ayu Putri","role":"member"}` | 401 |
+| POST /auth/login | Validate email and nonempty password. `{"email":"jessica@taskora.com","password":"<demo-password>"}` | 200 `{"id":2,"name":"Jessica","role":"member"}` with session cookie | 401, 403, 422 |
+| GET /auth/me | Restore session, no body | 200 `{"id":2,"name":"Jessica","role":"member"}` | 401 |
 | POST /auth/logout | End local session, no body | 204, expired cookie, no body | 403 |
-| GET /users | Populate assignee selector, no body | 200 `[{"id":2,"name":"Ayu Putri","role":"member"}]` | 401 |
+| GET /users | Populate assignee selector, no body | 200 `[{"id":2,"name":"Jessica","role":"member"}]` | 401 |
 | GET /tasks | List shared tasks, no body | 200 `[]` or an array of Task objects | 401 |
 | GET /tasks/18 | Read details, no body | 200 Task example above | 401, 404, 422 |
 | POST /tasks | Create using Task input above | 201 Task example above | 401, 403, 422 |

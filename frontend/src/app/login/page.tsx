@@ -52,7 +52,7 @@ export default function Login() {
             type="email"
             autoComplete="username"
             required
-            placeholder="you@example.com"
+            placeholder="you@taskora.com"
           />
         </label>
         <label htmlFor="password">Password</label>

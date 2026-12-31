@@ -5,18 +5,18 @@ from app.db import engine, settings
 from app.models import User
 
 USERS = [
-    ("Dina Pratama", "supervisor@example.com"),
-    ("Ayu Putri", "ayu@example.com"),
-    ("Raka Adi", "raka@example.com"),
-    ("Nia Sari", "nia@example.com"),
+    ("Dina Pratama", "supervisor@taskora.com"),
+    ("Jessica", "jessica@taskora.com"),
+    ("Raka Adi", "raka@taskora.com"),
+    ("Nia Sari", "nia@taskora.com"),
 ]
 
 
 def demo_secret(email: str):
-    if email == "supervisor@example.com":
+    if email == "supervisor@taskora.com":
         return settings.supervisor_password
-    if email == "ayu@example.com" and settings.ayu_password:
-        return settings.ayu_password
+    if email == "jessica@taskora.com" and settings.jessica_password:
+        return settings.jessica_password
     return settings.demo_password
 
 
@@ -30,7 +30,7 @@ def seed():
             connection.execute(
                 insert(User).values(
                     name=name, email=email,
-                    role="supervisor" if email == "supervisor@example.com" else "member",
+                    role="supervisor" if email == "supervisor@taskora.com" else "member",
                     password_hash=hasher.hash(secret.get_secret_value()),
                 ).on_conflict_do_nothing(index_elements=["email"])
             )
