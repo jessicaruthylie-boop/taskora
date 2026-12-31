@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DropdownMenu as Menu } from "radix-ui";
 import {
   CalendarDays,
+  ClockAlert,
   Check,
   ChevronDown,
   CircleCheck,
@@ -89,6 +90,37 @@ function Badge({ value }: { value: Status }) {
 
 type Mode = "new" | "edit" | "details" | "delete";
 type View = { mode: Mode; task?: Task };
+
+function TeamProgress({ tasks }: { tasks: Task[] }) {
+  const counts = statuses.map((status) => tasks.filter((task) => task.status === status).length);
+  const percent = tasks.length ? Math.round(100 * counts[2] / tasks.length) : 0;
+  const overdue = tasks.filter((task) => urgency(task) === "Overdue").length;
+  return (
+    <section className="team-progress panel lit" aria-label="All tasks summary">
+      <div className="completion">
+        <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden>
+          <circle cx="24" cy="24" r="20" />
+          <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={percent + " 100"} />
+        </svg>
+        <div>
+          <strong>{tasks.length ? percent + "%" : "—"}</strong>
+          <span>Team progress</span>
+        </div>
+      </div>
+      <div className="summary-stats">
+        {[...statuses, "Overdue"].map((label, index) => {
+          const Icon = index === 3 ? ClockAlert : icons[index];
+          return (
+            <div key={label}>
+              <span><Icon size={15} aria-hidden />{label}</span>
+              <strong>{counts[index] ?? overdue}</strong>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export default function Workspace() {
   const router = useRouter();
@@ -206,7 +238,7 @@ export default function Workspace() {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const completed = tasks.filter((t) => t.status === "Done").length;
+
   function reset() {
     search("");
     setFilter("All");
@@ -273,18 +305,9 @@ export default function Workspace() {
         <div className="heading">
           <div>
             <h1 tabIndex={-1} ref={title}>
-              All tasks
+              {filter === "All" ? "All tasks" : filter}
+              {items && <span className="result-count">{results.length}</span>}
             </h1>
-            <div className="progress">
-              <span>
-                <i
-                  style={{
-                    width: (completed / (tasks.length || 1)) * 100 + "%",
-                  }}
-                />
-              </span>
-              {completed} of {tasks.length} completed
-            </div>
           </div>
           <div className="task-actions">
             {items && <TaskAssistant manager={manager} openTask={(id) => {
@@ -295,12 +318,13 @@ export default function Workspace() {
             {manager && items && <NewTask open={() => open("new")} />}
           </div>
         </div>
+        {items && <TeamProgress tasks={tasks} />}
         <div className="tools">
           <div className="search lit">
             <Search size={17} />
             <input
               type="search"
-              aria-label="Search tasks"
+              aria-label="Search tasks or assignees"
               placeholder="Search tasks…"
               value={query}
               onChange={(e) => search(e.target.value)}
@@ -342,6 +366,7 @@ export default function Workspace() {
             </div>
           ) : !results.length ? (
             <div className="empty">
+              <ListTodo size={26} aria-hidden />
               {tasks.length ? (
                 <>
                   No matching tasks.{" "}
@@ -395,7 +420,8 @@ export default function Workspace() {
                 >
                   <CalendarDays size={15} />
                   <span>
-                    {formatTime(t.deadline)} {urgency(t)}
+                    {formatTime(t.deadline)}
+                    {urgency(t) && <small>{urgency(t)}</small>}
                   </span>
                 </time>
                 {manager && (

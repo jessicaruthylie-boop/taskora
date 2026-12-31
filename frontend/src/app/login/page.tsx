@@ -3,7 +3,7 @@
 import { api, errorText } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Mail, LockKeyhole } from "lucide-react";
 import { Brand, Button } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 
@@ -47,20 +47,25 @@ export default function Login() {
         <p className="muted">Sign in to your workspace.</p>
         <label>
           Email
-          <Input
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            placeholder="you@taskora.com"
-          />
+          <span className="login-input">
+            <Mail size={17} aria-hidden />
+            <Input
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              placeholder="you@taskora.com"
+            />
+          </span>
         </label>
         <label htmlFor="password">Password</label>
-        <div className="relative">
+        <div className="login-input">
+          <LockKeyhole size={17} aria-hidden />
           <Input
             id="password"
             className="pr-12"
             name="password"
+            placeholder="Enter your password"
             type={visible ? "text" : "password"}
             autoComplete="current-password"
             required

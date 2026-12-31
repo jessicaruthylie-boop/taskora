@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { RefreshCw, X } from "lucide-react";
+import { RefreshCw, X, CalendarDays, UserRound, CircleDot, ClipboardCheck } from "lucide-react";
 import {
   api,
   errorText,
@@ -277,14 +277,25 @@ export function Collaboration({
         <fieldset disabled={busy}>
           {tab === "Overview" && (
             <>
-              <p>{task.description}</p>
-              <div className="entry">
-                <strong>
-                  {task.assignee} · {task.status}
-                </strong>
-                <p>Due {formatTime(task.deadline)}</p>
-                <p>Review · {reviewLabels[state]}</p>
-              </div>
+              <p className="overview-description">{task.description}</p>
+              <dl className="overview-meta">
+                <div>
+                  <dt><UserRound size={15} aria-hidden />Assignee</dt>
+                  <dd>{task.assignee}</dd>
+                </div>
+                <div>
+                  <dt><CalendarDays size={15} aria-hidden />Deadline</dt>
+                  <dd>{formatTime(task.deadline)}</dd>
+                </div>
+                <div>
+                  <dt><CircleDot size={15} aria-hidden />Status</dt>
+                  <dd>{task.status}</dd>
+                </div>
+                <div>
+                  <dt><ClipboardCheck size={15} aria-hidden />Review</dt>
+                  <dd>{reviewLabels[state]}</dd>
+                </div>
+              </dl>
               {pending ? (
                 <div className="entry">
                   <strong>
