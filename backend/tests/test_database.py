@@ -28,7 +28,7 @@ class DatabaseTest(unittest.TestCase):
         hasher = PasswordHash.recommended()
         for user in self.users:
             self.assertTrue(user.password_hash.startswith("$argon2id$"))
-            self.assertTrue(hasher.verify(settings.demo_password.get_secret_value(), user.password_hash))
+            self.assertTrue(hasher.verify((settings.supervisor_password if user.role == "supervisor" else settings.demo_password).get_secret_value(), user.password_hash))
 
     def test_task_lifecycle(self):
         task = Task(**self.data)

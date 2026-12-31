@@ -179,6 +179,11 @@ export default function Workspace() {
     setView((old) => (old?.task?.id === task.id ? { ...old, task } : old));
   }, []);
   const manager = me?.role === "supervisor";
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => tick((n) => n + 1), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
   if (!me)
     return (
       <main className="empty" role="status">
@@ -521,7 +526,11 @@ export default function Workspace() {
                   const data = {
                     title: value("title"),
                     description: value("description"),
-                    deadline: value("deadline") + "+07:00",
+                    deadline:
+                      selected &&
+                      value("deadline") === localTime(selected.deadline)
+                        ? selected.deadline
+                        : value("deadline") + "+07:00",
                     ...(selected &&
                     value("deadline") !== localTime(selected.deadline)
                       ? { deadline_reason: value("deadline_reason") }
@@ -610,7 +619,7 @@ export default function Workspace() {
                     </option>
                     {people.map((n) => (
                       <option key={n.id} value={n.id}>
-                        {n.name}
+                        {n.name} ({n.role})
                       </option>
                     ))}
                   </select>

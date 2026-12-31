@@ -32,7 +32,7 @@ These choices define the MVP and its quality checks. They include details left o
 
 - Seed demo users in PostgreSQL so login and assignee selection share the same accounts. Document demo access in the README.
 - Authenticate with email and password. Store password hashes. Issue expiring JWTs and validate them on protected endpoints. Logout ends the local session.
-- All authenticated users can view and manage all tasks. Assignment identifies responsibility and does not restrict access.
+- All users see the task list and basic details. Supervisors have full CRUD. Members may change status and contribute only to their assigned tasks. Only supervisors and the current assignee can access collaboration data.
 - Keep secrets outside version control. Decide token storage and the detailed authentication flow during Part 02.
 
 ### Task rules
@@ -40,15 +40,15 @@ These choices define the MVP and its quality checks. They include details left o
 - Require all five task fields. Reject blank or whitespace-only titles and descriptions. Allow duplicate titles.
 - Each task references exactly one existing user by ID. Display the user’s name and retrieve available users through the API.
 - Default to Todo (`todo`). Allow transitions in either direction between any supported statuses, including In Progress (`in_progress`) and Done (`done`).
-- Use a valid calendar date without a time. Allow today and past dates. Use Asia/Jakarta for the current date.
-- A task is overdue when its deadline precedes today and its status is not Done. Derive this condition without storing another status.
+- Require a timezone-aware deadline. Display and edit in Asia/Jakarta. A supervisor must explain any deadline change.
+- A task is overdue when its deadline precedes the current instant and its status is not Done. Derive this condition without storing another status.
 - Confirm deletion before permanently removing a task.
 
-## Scope boundaries
+## Optional project extension\n\nSupervisor review, evidence, task discussion, progress tracking and extension requests were approved after MVP integration. These are project enhancements, separate from the company chatbot bonus. The supervisor demo exercises the original CRUD acceptance criteria.\n\n## Scope boundaries
 
 The MVP covers authentication, shared task CRUD, status updates, assignment, deadlines, persistence, and required documentation. Search, status or assignee filters, summaries, overdue indicators, sorting, and toast notifications are optional enhancements. Defer pagination, Kanban, and light mode.
 
-Exclude registration, password recovery, email verification, OAuth, role management, multiple organizations or workspaces, invitations, attachments, comments, subtasks, real-time collaboration, email notifications, calendar integration, payments, microservices, Kubernetes, and cloud deployment from the current scope.
+Exclude registration, password recovery, email verification, OAuth, role management, multiple organizations or workspaces, invitations, real-time messaging, email notifications, calendar integration, payments, microservices, Kubernetes, and cloud deployment from the current scope.
 
 ## Optional company bonus
 

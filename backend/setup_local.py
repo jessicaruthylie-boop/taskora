@@ -29,6 +29,7 @@ def main():
         with env.open("x", encoding="utf-8") as file:
             file.write(
                 f"DATABASE_URL=postgresql+psycopg://taskora_app:{password}@127.0.0.1:5432/taskora\n"
+                f"SUPERVISOR_PASSWORD={token_urlsafe(24)}\n"
                 f"DEMO_PASSWORD={token_urlsafe(16)}\n"
                 f"JWT_SECRET={token_urlsafe(48)}\n"
             )

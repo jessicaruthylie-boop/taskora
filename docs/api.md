@@ -2,11 +2,11 @@
 
 GET /api/ready requires no credentials or body. It reads both tables and returns 200 with `{"status":"ready"}` or 503 with `{"message":"Database unavailable"}`. No task data or connection details are returned.
 
-Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the planned application routes below.
+Part 03 startup check: unauthenticated GET /api/health has no request body and returns 200 with `{"status":"ok"}`. It checks process availability only. Include this supporting route in Postman alongside the application routes below.
 
 ## REST contract
 
-Base path /api. Health, readiness, login and idempotent logout are public. Other routes require the taskora_session HttpOnly cookie scoped to /api. All writes require Origin matching APP_ORIGIN (default http://localhost:3000). Cross-site writes return 403. Send application/json on login, creation and edits or receive 415. Login returns 503 if JWT_SECRET is missing or too short. Logout clears the browser cookie. Tokens already copied remain valid until expiry.
+Base path /api. Health, readiness, login and idempotent logout are public. Other routes require the taskora_session HttpOnly cookie scoped to /api. All writes require Origin matching APP_ORIGIN (default http://localhost:3000). Cross-site writes return 403. Use application/json on writes except logout, DELETE and raw evidence uploads. Send {} to submit. Login returns 503 if JWT_SECRET is missing or too short. Logout clears the browser cookie. Tokens already copied remain valid until expiry.
 
 Import the [Postman Collection](Taskora.postman_collection.json) using the [setup instructions](../README.md#backend-authentication-and-api-testing).
 
@@ -25,13 +25,13 @@ Import the [Postman Collection](Taskora.postman_collection.json) using the [setu
 Task input example. Status may be omitted on create to use Todo. PATCH preserves omitted fields and rejects null, unknown fields and empty objects. A status-only change sends just the status field.
 
 ```json
-{"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2027-01-15","assignee_id":2}
+{"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2031-01-01T15:00:00+07:00","assignee_id":2}
 ```
 
 Task response example. The nested assignee is also the User shape. Use its id to preselect the editor value.
 
 ```json
-{"id":18,"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2027-01-15","assignee":{"id":2,"name":"Ayu Putri"}}
+{"id":18,"review_status":"not_submitted","revision":0,"title":"Review login","description":"Check keyboard flow","status":"in_progress","deadline":"2031-01-01T15:00:00+07:00","assignee":{"id":2,"name":"Ayu Putri","role":"member"}}
 ```
 
 Return 401 for invalid credentials or sessions, 403 for rejected origins, 404 for missing tasks, 422 for invalid input including unknown assignee, and 500 for unexpected failures without internal details. Roll back failed writes. Use a message and optional field map.
@@ -40,7 +40,7 @@ Return 401 for invalid credentials or sessions, 403 for rejected origins, 404 fo
 {"message":"Check the highlighted fields.","fields":{"assignee_id":"Select an existing user."}}
 ```
 
-Test authentication against AC-01–05, tasks against AC-06–15, assignment against AC-16–20 and quality against AC-21–27. Document each route in Postman during Part 05.
+Test authentication against AC-01–05, tasks against AC-06–15, assignment against AC-16–20 and quality against AC-21–27. Use the supervisor account for full CRUD.
 
 ## Endpoint examples and validation
 
@@ -48,14 +48,41 @@ The test requires login, task CRUD, status changes and user listing. The exact r
 
 | Endpoint | Purpose and sample request | Response example | Expected client errors |
 | --- | --- | --- | --- |
-| POST /auth/login | Validate email and nonempty password. `{"email":"ayu@example.com","password":"<demo-password>"}` | 200 `{"id":2,"name":"Ayu Putri"}` with session cookie | 401, 403, 422 |
-| GET /auth/me | Restore session, no body | 200 `{"id":2,"name":"Ayu Putri"}` | 401 |
+| POST /auth/login | Validate email and nonempty password. `{"email":"ayu@example.com","password":"<demo-password>"}` | 200 `{"id":2,"name":"Ayu Putri","role":"member"}` with session cookie | 401, 403, 422 |
+| GET /auth/me | Restore session, no body | 200 `{"id":2,"name":"Ayu Putri","role":"member"}` | 401 |
 | POST /auth/logout | End local session, no body | 204, expired cookie, no body | 403 |
-| GET /users | Populate assignee selector, no body | 200 `[{"id":2,"name":"Ayu Putri"}]` | 401 |
+| GET /users | Populate assignee selector, no body | 200 `[{"id":2,"name":"Ayu Putri","role":"member"}]` | 401 |
 | GET /tasks | List shared tasks, no body | 200 `[]` or an array of Task objects | 401 |
 | GET /tasks/18 | Read details, no body | 200 Task example above | 401, 404, 422 |
 | POST /tasks | Create using Task input above | 201 Task example above | 401, 403, 422 |
 | PATCH /tasks/18 | Set status with `{"status":"in_progress"}` | 200 Task example above | 401, 403, 404, 422 |
 | DELETE /tasks/18 | Permanently remove task, no body | 204, no body | 401, 403, 404, 422 |
 
-IDs must be positive integers. Trim and normalize email, preserve password input exactly. Trim title and description and reject whitespace-only values. Require an existing assignee, a valid YYYY-MM-DD date and a supported status per [database rules](database.md). IDs and timestamps are server-managed. Never accept nested assignee writes. Return the same 401 message for unknown email and incorrect password. Postman should retain the login cookie for protected calls. Include the configured Origin on writes. See [session design](architecture.md).
+IDs must be positive integers. Trim and normalize email, preserve password input exactly. Trim title and description and reject whitespace-only values. Require an existing assignee, an ISO 8601 timestamp with UTC offset and a supported status per [database rules](database.md). IDs and timestamps are server-managed. Never accept nested assignee writes. Return the same 401 message for unknown email and incorrect password. Postman should retain the login cookie for protected calls. Include the configured Origin on writes. See [session design](architecture.md).
+
+## Collaboration extension
+
+All authenticated users see basic tasks and the assignee list. Users include role (supervisor or member). Supervisors create, edit, reassign and delete tasks. Assigned members may PATCH only status. Direct deadline changes require deadline_reason. Existing timestamps are returned as ISO instants. The UI shows WIB, flags unfinished tasks due within 24 hours and distinguishes overdue work. Other members cannot read private collaboration data.
+
+Every path below is relative to /api/tasks/{id}. S = supervisor, M = currently assigned member. A successful write returns a message object. Refresh GET /workspace after changes. The [collection](Taskora.postman_collection.json) contains concrete requests and responses for every operation.
+
+| Method | Suffix | Access | Body / successful response |
+| --- | --- | --- | --- |
+| GET | /workspace | S, M | 200 task, subtasks, completed, remaining, percent, requests, files and newest-first events with actor, at, kind and content |
+| POST | /messages | S, M | message → 201 |
+| POST | /notes | M | completed, current, blockers → 201 |
+| POST | /subtasks | S, M | title → 201 |
+| PATCH | /subtasks/{key} | S, M | done (boolean) → 200 |
+| DELETE | /subtasks/{key} | S, M | empty → 200 |
+| POST | /extensions | M | proposed (future timestamp after deadline), reason → 201 |
+| PATCH | /extensions/{key} | S | decision approved or rejected → 200 |
+| POST | /evidence?name=proof.png | M | raw image/png, image/jpeg or application/pdf → 201 |
+| GET | /evidence/{key} | S, M | 200 binary attachment with nosniff |
+| POST | /submissions | M | {} with new evidence available → 200 |
+| POST | /reviews | S | revision, comment and decision approved or revision_required → 200 |
+
+Review states are not_submitted, pending_review, revision_required and approved. Reassignment resets review and supersedes pending extensions. The activity feed stores review decisions and progress notes in PostgreSQL. Submission freezes the current evidence revision. The workspace refreshes on open, write or explicit refresh.
+
+Files are limited to 5 MiB each. PNG and JPEG are decoded for validation with a 12 megapixel ceiling. PDF preview uses up to 1500 characters from page one. Encrypted PDFs, documents over 100 pages and certain active document features are rejected. No antivirus component is included. Use trusted demo files.
+
+Errors include 401 missing session, 403 wrong role or origin, 404 unknown task or unrelated child ID, 409 stale decision or invalid review transition, 413 oversized upload, 415 unsupported media and 422 invalid request. Never send actor IDs, roles or timestamps on behalf of another user.

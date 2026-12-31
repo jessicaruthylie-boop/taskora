@@ -11,6 +11,7 @@ class Settings(BaseSettings):
         env_file=Path(__file__).resolve().parents[1] / ".env", extra="ignore"
     )
     database_url: SecretStr = SecretStr("postgresql+psycopg://taskora_app@127.0.0.1:5432/taskora")
+    supervisor_password: SecretStr | None = None
     demo_password: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     app_origin: str = "http://localhost:3000"

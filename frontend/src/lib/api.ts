@@ -56,3 +56,15 @@ export function urgency(task: Task) {
   const delta = Date.parse(task.deadline) - Date.now();
   return delta < 0 ? "Overdue" : delta < 86400000 ? "Upcoming" : "";
 }
+
+api.interceptors.response.use(undefined, (error) => {
+  if (
+    axios.isAxiosError(error) &&
+    error.response?.status === 401 &&
+    typeof window !== "undefined" &&
+    window.location.pathname === "/tasks"
+  ) {
+    window.location.replace("/login");
+  }
+  return Promise.reject(error);
+});

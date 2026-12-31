@@ -1,24 +1,28 @@
 {
   "info": {
     "name": "Taskora API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Set demoPassword locally. Run in order with cookies enabled. The run creates, edits and removes one demo task."
+    "description": "Set both local password variables and select a small PNG for Upload. Run in order with cookies enabled. Only deletes the newly created test task.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:8000/api"
+      "value": "http://localhost:3000/api"
     },
     {
       "key": "origin",
       "value": "http://localhost:3000"
     },
     {
-      "key": "email",
-      "value": "ayu@example.com"
+      "key": "supervisorPassword",
+      "value": ""
     },
     {
       "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "taskId",
       "value": ""
     },
     {
@@ -26,7 +30,19 @@
       "value": ""
     },
     {
-      "key": "taskId",
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "fileId",
+      "value": ""
+    },
+    {
+      "key": "revision",
       "value": ""
     }
   ],
@@ -44,7 +60,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
@@ -57,8 +73,8 @@
             "url": "{{baseUrl}}/health",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
@@ -82,7 +98,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
@@ -95,8 +111,8 @@
             "url": "{{baseUrl}}/ready",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
@@ -108,10 +124,14 @@
       ]
     },
     {
-      "name": "Login",
+      "name": "Supervisor login",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"supervisor@example.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+        },
         "header": [
           {
             "key": "Origin",
@@ -121,16 +141,7 @@
             "key": "Content-Type",
             "value": "application/json"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        ]
       },
       "event": [
         {
@@ -138,17 +149,21 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Login",
+          "name": "Supervisor login",
           "originalRequest": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"supervisor@example.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+            },
             "header": [
               {
                 "key": "Origin",
@@ -158,31 +173,22 @@
                 "key": "Content-Type",
                 "value": "application/json"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            ]
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 1,\n  \"name\": \"Ayu Putri\"\n}"
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
         }
       ]
     },
     {
-      "name": "Current user",
+      "name": "Session",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/auth/me",
@@ -194,33 +200,33 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Current user",
+          "name": "Session",
           "originalRequest": {
             "method": "GET",
             "url": "{{baseUrl}}/auth/me",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 1,\n  \"name\": \"Ayu Putri\"\n}"
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
         }
       ]
     },
     {
-      "name": "List assignees",
+      "name": "Members",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/users",
@@ -232,37 +238,41 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "if (pm.response.code === 200) { pm.collectionVariables.set(\"assigneeId\", pm.response.json()[0].id); }"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"assigneeId\", pm.response.json().find(u => u.name === \"Ayu Putri\").id);"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "List assignees",
+          "name": "Members",
           "originalRequest": {
             "method": "GET",
             "url": "{{baseUrl}}/users",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\"\n  }\n]"
+          "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n]"
         }
       ]
     },
     {
-      "name": "Create demo task",
+      "name": "Create task",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/tasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"deadline\": \"2031-01-01T15:00:00+07:00\",\n  \"assignee_id\": {{assigneeId}}\n}"
+        },
         "header": [
           {
             "key": "Origin",
@@ -272,16 +282,7 @@
             "key": "Content-Type",
             "value": "application/json"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Review login\",\n  \"description\": \"Check keyboard flow\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": {{assigneeId}}\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        ]
       },
       "event": [
         {
@@ -289,8 +290,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
-              "if (pm.response.code === 201) { pm.collectionVariables.set(\"taskId\", pm.response.json().id); }"
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"taskId\", pm.response.json().id);"
             ]
           }
         },
@@ -306,10 +307,14 @@
       ],
       "response": [
         {
-          "name": "Create demo task",
+          "name": "Create task",
           "originalRequest": {
             "method": "POST",
             "url": "{{baseUrl}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"deadline\": \"2031-01-01T15:00:00+07:00\",\n  \"assignee_id\": {{assigneeId}}\n}"
+            },
             "header": [
               {
                 "key": "Origin",
@@ -319,31 +324,22 @@
                 "key": "Content-Type",
                 "value": "application/json"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Review login\",\n  \"description\": \"Check keyboard flow\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee_id\": {{assigneeId}}\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            ]
           },
-          "status": "Created",
           "code": 201,
+          "status": "Created",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 18,\n  \"title\": \"Review login\",\n  \"description\": \"Check keyboard flow\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\"\n  }\n}"
+          "body": "{\n  \"id\": 48,\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"status\": \"todo\",\n  \"deadline\": \"2031-01-01T15:00:00+07:00\",\n  \"review_status\": \"not_submitted\",\n  \"revision\": 0,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n}"
         }
       ]
     },
     {
-      "name": "All tasks",
+      "name": "Task list",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/tasks",
@@ -355,33 +351,33 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "All tasks",
+          "name": "Task list",
           "originalRequest": {
             "method": "GET",
             "url": "{{baseUrl}}/tasks",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "[\n  {\n    \"id\": 18,\n    \"title\": \"Review login\",\n    \"description\": \"Check keyboard flow\",\n    \"status\": \"todo\",\n    \"deadline\": \"2027-01-15\",\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Ayu Putri\"\n    }\n  }\n]"
+          "body": "[\n  {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"todo\",\n    \"deadline\": \"2031-01-01T15:00:00+07:00\",\n    \"review_status\": \"not_submitted\",\n    \"revision\": 0,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Ayu Putri\",\n      \"role\": \"member\"\n    }\n  }\n]"
         }
       ]
     },
     {
-      "name": "Task details",
+      "name": "Details",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/tasks/{{taskId}}",
@@ -393,36 +389,40 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Task details",
+          "name": "Details",
           "originalRequest": {
             "method": "GET",
             "url": "{{baseUrl}}/tasks/{{taskId}}",
             "header": []
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 18,\n  \"title\": \"Review login\",\n  \"description\": \"Check keyboard flow\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\"\n  }\n}"
+          "body": "{\n  \"id\": 48,\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"status\": \"todo\",\n  \"deadline\": \"2031-01-01T15:00:00+07:00\",\n  \"review_status\": \"not_submitted\",\n  \"revision\": 0,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n}"
         }
       ]
     },
     {
-      "name": "Edit task",
+      "name": "Change deadline",
       "request": {
         "method": "PATCH",
         "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deadline\": \"2031-01-02T15:00:00+07:00\",\n  \"deadline_reason\": \"Team availability\"\n}"
+        },
         "header": [
           {
             "key": "Origin",
@@ -432,16 +432,7 @@
             "key": "Content-Type",
             "value": "application/json"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"title\": \"Review sign-in\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        ]
       },
       "event": [
         {
@@ -449,17 +440,21 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Edit task",
+          "name": "Change deadline",
           "originalRequest": {
             "method": "PATCH",
             "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deadline\": \"2031-01-02T15:00:00+07:00\",\n  \"deadline_reason\": \"Team availability\"\n}"
+            },
             "header": [
               {
                 "key": "Origin",
@@ -469,34 +464,29 @@
                 "key": "Content-Type",
                 "value": "application/json"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Review sign-in\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            ]
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 18,\n  \"title\": \"Review sign-in\",\n  \"description\": \"Check keyboard flow\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\"\n  }\n}"
+          "body": "{\n  \"id\": 48,\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"status\": \"todo\",\n  \"deadline\": \"2031-01-02T15:00:00+07:00\",\n  \"review_status\": \"not_submitted\",\n  \"revision\": 0,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n}"
         }
       ]
     },
     {
-      "name": "Change status",
+      "name": "Member login",
       "request": {
-        "method": "PATCH",
-        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ayu@example.com\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        },
         "header": [
           {
             "key": "Origin",
@@ -506,16 +496,7 @@
             "key": "Content-Type",
             "value": "application/json"
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"done\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        ]
       },
       "event": [
         {
@@ -523,17 +504,21 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Change status",
+          "name": "Member login",
           "originalRequest": {
-            "method": "PATCH",
-            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayu@example.com\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
             "header": [
               {
                 "key": "Origin",
@@ -543,31 +528,962 @@
                 "key": "Content-Type",
                 "value": "application/json"
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"done\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            ]
           },
-          "status": "OK",
           "code": 200,
+          "status": "OK",
           "header": [
             {
               "key": "Content-Type",
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 18,\n  \"title\": \"Review sign-in\",\n  \"description\": \"Check keyboard flow\",\n  \"status\": \"done\",\n  \"deadline\": \"2027-01-15\",\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\"\n  }\n}"
+          "body": "{\n  \"id\": 1,\n  \"name\": \"Ayu Putri\",\n  \"role\": \"member\"\n}"
         }
       ]
     },
     {
-      "name": "Delete demo task",
+      "name": "Start work",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Start work",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 48,\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2031-01-02T15:00:00+07:00\",\n  \"review_status\": \"not_submitted\",\n  \"revision\": 0,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Add subtask",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Check login\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Add subtask",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Check login\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Subtask added\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Progress note",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/notes",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completed\": \"Wireframe\",\n  \"current\": \"QA\",\n  \"blockers\": \"None\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Progress note",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/notes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": \"Wireframe\",\n  \"current\": \"QA\",\n  \"blockers\": \"None\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Progress note\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Request extension",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/extensions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"proposed\": \"2099-01-04T15:00:00+07:00\",\n  \"reason\": \"Need another check\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Request extension",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/extensions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposed\": \"2099-01-04T15:00:00+07:00\",\n  \"reason\": \"Need another check\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Extension requested\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Workspace",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/workspace",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"itemId\", pm.response.json().subtasks[0].id);",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"requestId\", pm.response.json().requests[0].id);"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Workspace",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/workspace",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2031-01-02T15:00:00+07:00\",\n    \"review_status\": \"not_submitted\",\n    \"revision\": 0,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Ayu Putri\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [\n    {\n      \"done\": false,\n      \"actor_id\": 1,\n      \"id\": 3,\n      \"title\": \"Check login\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:32.975704+07:00\"\n    }\n  ],\n  \"completed\": 0,\n  \"remaining\": 1,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"pending\",\n      \"decided_at\": null,\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": null,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [],\n  \"events\": [\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Ayu Putri\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Complete",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks/{{itemId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"done\": true\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Complete",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks/{{itemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"done\": true\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Subtask completed\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Remove subtask",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks/{{itemId}}",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Remove subtask",
+          "originalRequest": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/subtasks/{{itemId}}",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Subtask removed\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Upload",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/evidence?name=proof.png",
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": null
+          }
+        },
+        "description": "Select a local PNG (5 MiB maximum) in Body > binary.",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "image/png"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Upload",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/evidence?name=proof.png",
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": null
+              }
+            },
+            "description": "Select a local PNG (5 MiB maximum) in Body > binary.",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "image/png"
+              }
+            ]
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Evidence uploaded\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Submit",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/submissions",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Submit",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/submissions",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Work submitted\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Supervisor login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"supervisor@example.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Supervisor login",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"supervisor@example.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Feedback",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/messages",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Thanks for the update\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Feedback",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Thanks for the update\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 201,
+          "status": "Created",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Comment\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Approve extension",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/extensions/{{requestId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approved\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Approve extension",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/extensions/{{requestId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Extension approved\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Read submission",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/workspace",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"fileId\", pm.response.json().files[0].id);",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"revision\", pm.response.json().task.revision);"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Read submission",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/workspace",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2099-01-04T15:00:00+07:00\",\n    \"review_status\": \"pending_review\",\n    \"revision\": 1,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Ayu Putri\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [],\n  \"completed\": 0,\n  \"remaining\": 0,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"approved\",\n      \"decided_at\": \"2026-12-31T06:56:33.394888+07:00\",\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": 7,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [\n    {\n      \"id\": 5,\n      \"name\": \"proof.png\",\n      \"media\": \"image/png\",\n      \"preview\": \"\",\n      \"revision\": 1,\n      \"actor_id\": 1\n    }\n  ],\n  \"events\": [\n    {\n      \"id\": 52,\n      \"kind\": \"Extension approved\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 51,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-02T15:00:00+07:00\",\n        \"deadline\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 50,\n      \"kind\": \"Comment\",\n      \"content\": {\n        \"message\": \"Thanks for the update\"\n      },\n      \"at\": \"2026-12-31T06:56:33.367415+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 49,\n      \"kind\": \"Work submitted\",\n      \"content\": {\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.205435+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 48,\n      \"kind\": \"Evidence uploaded\",\n      \"content\": {\n        \"name\": \"proof.png\",\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.150361+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 47,\n      \"kind\": \"Subtask removed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.107608+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 46,\n      \"kind\": \"Subtask completed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.085321+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Ayu Putri\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Ayu Putri\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Download",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/evidence/{{fileId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Download",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/evidence/{{fileId}}",
+            "header": []
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "image/png"
+            }
+          ],
+          "body": "(binary PNG)"
+        }
+      ]
+    },
+    {
+      "name": "Review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/reviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": {{revision}},\n  \"decision\": \"approved\",\n  \"comment\": \"Verified\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Review",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revision\": {{revision}},\n  \"decision\": \"approved\",\n  \"comment\": \"Verified\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Work reviewed\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Finish",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"done\"\n}"
+        },
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Finish",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": 48,\n  \"title\": \"Review prototype\",\n  \"description\": \"Check the new layout\",\n  \"status\": \"done\",\n  \"deadline\": \"2099-01-04T15:00:00+07:00\",\n  \"review_status\": \"approved\",\n  \"revision\": 1,\n  \"assignee\": {\n    \"id\": 1,\n    \"name\": \"Ayu Putri\",\n    \"role\": \"member\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Delete test task",
       "request": {
         "method": "DELETE",
         "url": "{{baseUrl}}/tasks/{{taskId}}",
@@ -584,15 +1500,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
-              "if (pm.response.code === 204) { pm.collectionVariables.unset(\"taskId\"); }"
+              "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Delete demo task",
+          "name": "Delete test task",
           "originalRequest": {
             "method": "DELETE",
             "url": "{{baseUrl}}/tasks/{{taskId}}",
@@ -603,8 +1518,8 @@
               }
             ]
           },
-          "status": "No Content",
           "code": 204,
+          "status": "No Content",
           "header": [],
           "body": ""
         }
@@ -628,7 +1543,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+              "pm.test(\"Expected HTTP 204\", () => pm.response.to.have.status(204));"
             ]
           }
         }
@@ -646,15 +1561,15 @@
               }
             ]
           },
-          "status": "No Content",
           "code": 204,
+          "status": "No Content",
           "header": [],
           "body": ""
         }
       ]
     },
     {
-      "name": "Confirm signed out",
+      "name": "Signed out",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/auth/me",
@@ -666,21 +1581,21 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+              "pm.test(\"Expected HTTP 401\", () => pm.response.to.have.status(401));"
             ]
           }
         }
       ],
       "response": [
         {
-          "name": "Confirm signed out",
+          "name": "Signed out",
           "originalRequest": {
             "method": "GET",
             "url": "{{baseUrl}}/auth/me",
             "header": []
           },
-          "status": "Unauthorized",
           "code": 401,
+          "status": "Unauthorized",
           "header": [
             {
               "key": "Content-Type",

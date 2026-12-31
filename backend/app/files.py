@@ -2,14 +2,14 @@ from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from PIL import Image
 from pypdf import PdfReader
 
 from app.auth import Db
 from app.models import Evidence
 from app.tasks import Actor, TaskId, require
-from fastapi import APIRouter
 from app.workspace import Work, child, finish, member
 
 router = APIRouter(prefix="/tasks/{id}", tags=["evidence"])
@@ -57,7 +57,6 @@ async def upload(name: str, request: Request, task: Work, actor: Actor, db: Db):
         require(len(data) + len(chunk) <= LIMIT, "Maximum file size is 5 MiB.", 413)
         data.extend(chunk)
     payload = bytes(data)
-    from starlette.concurrency import run_in_threadpool
     preview = await run_in_threadpool(validate, payload, media)
     revision = task.revision + 1
     db.add(Evidence(name=name, media=media, task_id=task.id, actor_id=actor.id,

@@ -8,6 +8,10 @@ Table users {
   email text [not null, unique]
   password_hash text [not null]
   created_at timestamptz [not null, default: `now()`]
+  role text [not null, default: 'member']
+  checks {
+    `role IN ('supervisor','member')`
+  }
 }
 
 Table tasks {
@@ -15,20 +19,84 @@ Table tasks {
   title text [not null]
   description text [not null]
   status text [not null, default: 'todo']
-  deadline date [not null]
+  deadline timestamptz [not null]
   assignee_id integer [not null]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
-
+  review_status text [not null, default: 'not_submitted']
+  revision integer [not null, default: 0]
   indexes {
     assignee_id
   }
-
   checks {
     `title ~ '[^[:space:]]'`
     `description ~ '[^[:space:]]'`
-    `status IN ('todo', 'in_progress', 'done')`
+    `status IN ('todo','in_progress','done')`
+    `review_status IN ('not_submitted','pending_review','revision_required','approved')`
   }
 }
 
+Table subtasks {
+  id integer [pk, increment]
+  task_id integer [not null]
+  actor_id integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  title text [not null]
+  done boolean [not null, default: false]
+  indexes {
+    task_id
+  }
+}
+
+Table deadline_requests {
+  id integer [pk, increment]
+  task_id integer [not null]
+  actor_id integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  proposed timestamptz [not null]
+  reason text [not null]
+  decision text [not null, default: 'pending']
+  reviewer_id integer
+  decided_at timestamptz
+  indexes {
+    task_id
+  }
+}
+
+Table evidence {
+  id integer [pk, increment]
+  task_id integer [not null]
+  actor_id integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  name text [not null]
+  media text [not null]
+  data bytea [not null]
+  preview text [not null]
+  revision integer [not null, default: 0]
+  indexes {
+    task_id
+  }
+}
+
+Table task_events {
+  id integer [pk, increment]
+  task_id integer [not null]
+  actor_id integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+  role text [not null]
+  kind text [not null]
+  content json [not null]
+  indexes {
+    task_id
+  }
+}
 Ref: tasks.assignee_id > users.id [delete: restrict]
+Ref: subtasks.task_id > tasks.id [delete: cascade]
+Ref: subtasks.actor_id > users.id
+Ref: deadline_requests.task_id > tasks.id [delete: cascade]
+Ref: deadline_requests.actor_id > users.id
+Ref: deadline_requests.reviewer_id > users.id
+Ref: evidence.task_id > tasks.id [delete: cascade]
+Ref: evidence.actor_id > users.id
+Ref: task_events.task_id > tasks.id [delete: cascade]
+Ref: task_events.actor_id > users.id
