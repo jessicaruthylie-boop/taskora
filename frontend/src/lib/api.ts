@@ -66,5 +66,13 @@ api.interceptors.response.use(undefined, (error) => {
   ) {
     window.location.replace("/login");
   }
+  if (
+    typeof window !== "undefined" &&
+    axios.isAxiosError(error) &&
+    error.response?.status === 403 &&
+    error.config?.url !== "/auth/me"
+  ) {
+    window.dispatchEvent(new Event("taskora:forbidden"));
+  }
   return Promise.reject(error);
 });

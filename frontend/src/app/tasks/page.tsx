@@ -1,5 +1,8 @@
 "use client";
 
+import { Metric, Toast, TaskSkeleton } from "@/components/task-feedback";
+import "./feedback.css";
+import { notifySessionChange, useSessionSync } from "@/lib/session";
 import { Collaboration } from "@/components/collaboration";
 import { TaskAssistant } from "@/components/task-assistant";
 import { localTime, formatTime, urgency } from "@/lib/api";
@@ -103,7 +106,7 @@ function TeamProgress({ tasks }: { tasks: Task[] }) {
           <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={percent + " 100"} />
         </svg>
         <div>
-          <strong>{tasks.length ? percent + "%" : "—"}</strong>
+          {tasks.length ? <Metric value={percent} suffix="%" /> : <strong>—</strong>}
           <span>Team progress</span>
         </div>
       </div>
@@ -113,7 +116,7 @@ function TeamProgress({ tasks }: { tasks: Task[] }) {
           return (
             <div key={label}>
               <span><Icon size={15} aria-hidden />{label}</span>
-              <strong>{counts[index] ?? overdue}</strong>
+              <Metric value={counts[index] ?? overdue} />
             </div>
           );
         })}
@@ -137,6 +140,13 @@ export default function Workspace() {
   const mode = view?.mode;
 
   const [me, setMe] = useState<User>();
+  useSessionSync(me);
+  const [finished, setFinished] = useState<number>();
+  useEffect(() => {
+    if (finished === undefined) return;
+    const timer = window.setTimeout(() => setFinished(undefined), 850);
+    return () => window.clearTimeout(timer);
+  }, [finished]);
   const [people, setPeople] = useState<User[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -203,6 +213,9 @@ export default function Workspace() {
       ? await api.patch<TaskResponse>("/tasks/" + id, values)
       : await api.post<TaskResponse>("/tasks", values);
     const next = normalize(response.data);
+    if (next.status === "Done" && items?.find((item) => item.id === id)?.status !== "Done") {
+      setFinished(next.id);
+    }
     setItems((old) =>
       id ? old?.map((t) => (t.id === id ? next : t)) : [next, ...(old || [])],
     );
@@ -289,6 +302,7 @@ export default function Workspace() {
               onSelect={() =>
                 save(async () => {
                   await api.post("/auth/logout");
+                  notifySessionChange();
                   setMe(undefined);
                   setItems(undefined);
                   router.replace("/login");
@@ -361,9 +375,7 @@ export default function Workspace() {
               <button onClick={() => location.reload()}>Retry</button>
             </div>
           ) : !items ? (
-            <div className="empty" role="status">
-              Loading tasks…
-            </div>
+            <TaskSkeleton />
           ) : !results.length ? (
             <div className="empty">
               <ListTodo size={26} aria-hidden />
@@ -380,7 +392,7 @@ export default function Workspace() {
             </div>
           ) : (
             results.map((t) => (
-              <article key={t.id} className="record lit">
+              <article key={t.id} className={finished === t.id ? "record lit just-completed" : "record lit"}>
                 <button className="tasktext" onClick={() => open("details", t)}>
                   <strong>{t.title}</strong>
                   <span>{t.description}</span>
@@ -447,10 +459,14 @@ export default function Workspace() {
           )}
         </div>
         <div className="foot">
-          <span role="status">{message}</span>
-          <span>{busy ? "Saving..." : ""}</span>
+          <span role="status">{busy ? "Saving..." : ""}</span>
         </div>
-        {!view && error && <p role="alert">{error}</p>}
+        {!view && (error || message) && (
+          <Toast text={error || message} error={Boolean(error)} dismiss={() => {
+            setError("");
+            announce("");
+          }} />
+        )}
       </main>
       <Dialog.Root
         open={!!view}

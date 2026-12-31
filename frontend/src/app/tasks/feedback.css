@@ -1,0 +1,58 @@
+.team-progress strong b, .team-progress strong b span {
+  font: inherit;
+  color: inherit;
+  display: inline;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-toast {
+  position: fixed;
+  z-index: 45;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid #405b36;
+  border-radius: 14px;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+.task-toast > svg { color: #afd49f; flex: none; }
+.task-toast[data-error=true] { border-color: #722f37; }
+.task-toast[data-error=true] > svg { color: #ffabb3; }
+.task-toast button { min-width: 36px; min-height: 36px; }
+
+.task-skeleton > div {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr 1fr;
+  padding: 24px;
+  gap: 6%;
+}
+.task-skeleton i { height: 14px; border-radius: 5px; background: #29292c; }
+.task-skeleton > div:nth-child(2) i:first-child { width: 72%; }
+@media (max-width: 640px) {
+  .task-skeleton > div { grid-template-columns: 2fr 1fr; gap: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-toast { animation: toast-in .18s ease-out; }
+  .task-skeleton { animation: task-pulse 1s ease-in-out infinite alternate; }
+  .team-progress circle[pathLength] { transition: stroke-dasharray .36s ease-out; }
+  @starting-style {
+    .team-progress circle[pathLength] { stroke-dasharray: 0 100; }
+  }
+  .record.just-completed { animation: task-done .8s ease-out; }
+  .just-completed .badge.s2 svg { animation: tick-in .32s ease-out; }
+  .task-toast button:active, .ask-task:active, .record .trigger:active { scale: .97; }
+}
+@keyframes task-pulse { to { opacity: .48; } }
+@keyframes task-done { from { background-color: #405b3655; } }
+@keyframes tick-in { from { transform: scale(.65); } 65% { transform: scale(1.15); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }

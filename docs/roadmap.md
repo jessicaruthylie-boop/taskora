@@ -147,3 +147,9 @@ Verified with eight backend tests, 29 HTTP requests covering 23 operations and E
 ## Submission readiness
 
 Confirm that core acceptance criteria pass, PostgreSQL data persists, every endpoint is testable in Postman, the ERD matches the database, and the README reproduces setup. Include both source trees and all required documentation. Verify the repository contains no private credentials. Include chatbot documentation if implemented.
+
+## Part 11 - Optional interaction polish
+
+Implemented task loading placeholders, animated progress metrics, completion feedback and dismissible notifications. Tabs recheck the current session after login or logout without exchanging credentials. Use separate browser profiles for simultaneous roles.
+
+QA verified a production build, a task completion, reduced motion on a narrow viewport and supervisor-to-member session changes across two Chrome tabs.

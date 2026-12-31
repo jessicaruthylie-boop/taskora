@@ -1,5 +1,6 @@
 "use client";
 
+import { notifySessionChange, useSessionSync } from "@/lib/session";
 import { api, errorText } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -8,6 +9,7 @@ import { Brand, Button } from "@/components/ui";
 import { Input } from "@/components/ui/input";
 
 export default function Login() {
+  useSessionSync();
   const router = useRouter();
   const [visible, show] = useState(false);
   const [busy, pending] = useState(false);
@@ -35,6 +37,7 @@ export default function Login() {
               email: String(form.get("email")).trim(),
               password: form.get("password"),
             });
+            notifySessionChange();
             router.replace("/tasks");
           } catch (e) {
             fail(errorText(e));
