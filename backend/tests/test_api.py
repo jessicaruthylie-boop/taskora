@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.auth import COOKIE, signing_key
 from app.db import engine, get_session, settings
 from app.main import app
-from app.seed import USERS
+from app.seed import USERS, demo_secret
 
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
@@ -32,7 +32,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def login(self, index=0):
         response = await self.client.post("/api/auth/login", json={
             "email": USERS[index][1].upper(),
-            "password": (settings.supervisor_password if index == 0 else settings.demo_password).get_secret_value(),
+            "password": demo_secret(USERS[index][1]).get_secret_value(),
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(set(response.json()), {"id", "name", "role"})

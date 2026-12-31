@@ -12,13 +12,21 @@ USERS = [
 ]
 
 
+def demo_secret(email: str):
+    if email == "supervisor@example.com":
+        return settings.supervisor_password
+    if email == "ayu@example.com" and settings.ayu_password:
+        return settings.ayu_password
+    return settings.demo_password
+
+
 def seed():
     if not settings.demo_password or not settings.supervisor_password or settings.demo_password == settings.supervisor_password:
         raise SystemExit("Set distinct DEMO_PASSWORD and SUPERVISOR_PASSWORD in backend/.env for local demo users.")
     hasher = PasswordHash.recommended()
     with engine.begin() as connection:
         for name, email in USERS:
-            secret = settings.supervisor_password if email == "supervisor@example.com" else settings.demo_password
+            secret = demo_secret(email)
             connection.execute(
                 insert(User).values(
                     name=name, email=email,

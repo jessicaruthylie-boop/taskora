@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     )
     database_url: SecretStr = SecretStr("postgresql+psycopg://taskora_app@127.0.0.1:5432/taskora")
     supervisor_password: SecretStr | None = None
+    ayu_password: SecretStr | None = None
     demo_password: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     app_origin: str = "http://localhost:3000"

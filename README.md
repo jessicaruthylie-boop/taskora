@@ -39,6 +39,8 @@ After provisioning, run these commands from backend. Stop if a command fails.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
+For ayu@example.com, use AYU_PASSWORD when set, otherwise use DEMO_PASSWORD. Changing local settings alone does not reset an existing password hash.
+
 The local demo accounts are ayu@example.com, raka@example.com and nia@example.com. Each uses the initial DEMO_PASSWORD with a separate Argon2id hash. Reseeding preserves existing accounts. Run tests only on this local development database. Test rows are rolled back. Restart FastAPI after changing environment settings and check [database readiness](http://127.0.0.1:8000/api/ready).
 
 ## Collaboration walkthrough
