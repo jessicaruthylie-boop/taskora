@@ -13,7 +13,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
-    __table_args__ = (CheckConstraint("role IN ('supervisor','member')", name="user_role"),)
+    __table_args__ = (CheckConstraint("role IN ('project_manager','member')", name="user_role"),)
     role: Mapped[str] = mapped_column(server_default="member")
     name: Mapped[str]
     position: Mapped[str | None]

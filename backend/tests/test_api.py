@@ -178,7 +178,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotEqual(card["status"], "done")
         self.assertIn("effort", (await ask("Who has the most active tasks?"))["answer"])
         await self.login(1)
-        self.assertIn("supervisor", (await ask("Team workload"))["answer"])
+        self.assertIn("Project Manager", (await ask("Team workload"))["answer"])
         for question in ["What should I work on today?", "Summarize my progress this week."]:
             result = await ask(question)
             self.assertTrue(all(row["assignee"] == "Jessica" for row in result["cards"]))
@@ -243,7 +243,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             })
             self.assertEqual(result.json()["cards"], [])
         self.assertEqual((await self.client.post("/api/chat", json={
-            "question": "List tasks", "role": "supervisor",
+            "question": "List tasks", "role": "project_manager",
         })).status_code, 422)
 
     async def test_policy(self):

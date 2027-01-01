@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-The mandatory test covers login, the shared task list, CRUD, status, API-backed assignment, PostgreSQL, JWT and documentation. Use the supervisor for full CRUD. Roles, work review, evidence, discussion and the checklist are project extensions. The LLM assistant is the optional company bonus.
+The mandatory test covers login, the shared task list, CRUD, status, API-backed assignment, PostgreSQL, JWT and documentation. Use the Project Manager for full CRUD. Roles, work review, evidence, discussion and the checklist are project extensions. The LLM assistant is the optional company bonus.
 
 ### Part 10 verification run
 
@@ -17,7 +17,7 @@ The mandatory test covers login, the shared task list, CRUD, status, API-backed 
 | Criteria | Evidence and reproduction |
 | --- | --- |
 | AC-01–05 | Backend session tests verify login, wrong password, invalid and expired JWTs and logout. Newman checks access after logout. Chrome returns to login. |
-| AC-06–08 | Start with the empty list. Create a task as supervisor and open it as another user. Shared list behavior is covered by API tests and the browser walkthrough. |
+| AC-06–08 | Start with the empty list. Create a task as Project Manager and open it as another user. Shared list behavior is covered by API tests and the browser walkthrough. |
 | AC-09–12 | Whitespace title validation was checked in Chrome. Newman exercises create, read, deadline edit, status updates and deletion. Backend tests verify invalid input. |
 | AC-13–15 | Cancel deletion and reload. Confirm the item remains. Confirm deletion and test retrieval of the missing ID for 404. |
 | AC-16–20 | The API provides assignees. The collection selects Jessica. Tests cover reassignment, nonexistent user IDs, shared reads and denial of another member's private data. |

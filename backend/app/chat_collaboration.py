@@ -97,7 +97,7 @@ def collaboration(db, cards, kind, q, now, person=None):
         if kind in kinds:
             query = query.where(Event.kind == kinds[kind])
         if kind in ("feedback", "instructions"):
-            query = query.where(Event.role == "supervisor")
+            query = query.where(Event.role == "project_manager")
         if person and kind in ("activity", "notes"):
             query = query.where(Event.actor_id == person)
         since = period(q, now)

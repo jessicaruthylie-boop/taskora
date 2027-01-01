@@ -32,7 +32,7 @@ These choices define the MVP and its quality checks. They include details left o
 
 - Seed demo users in PostgreSQL so login and assignee selection share the same accounts. Document demo access in the README.
 - Authenticate with email and password. Store password hashes. Issue expiring JWTs and validate them on protected endpoints. Logout ends the local session.
-- All users see the task list and basic details. Supervisors have full CRUD. Members may change status and contribute only to their assigned tasks. Only supervisors and the current assignee can access collaboration data.
+- All users see the task list and basic details. Project Managers have full CRUD. Members may change status and contribute only to their assigned tasks. Only Project Managers and the current assignee can access collaboration data.
 - Keep secrets outside version control. Use an HttpOnly JWT cookie and validate the user in PostgreSQL.
 
 ### Task rules
@@ -40,13 +40,13 @@ These choices define the MVP and its quality checks. They include details left o
 - Require all five task fields. Reject blank or whitespace-only titles and descriptions. Allow duplicate titles.
 - Each task references exactly one existing user by ID. Display the user’s name and retrieve available users through the API.
 - Default to Todo (`todo`). Allow transitions in either direction between any supported statuses, including In Progress (`in_progress`) and Done (`done`).
-- Require a timezone-aware deadline. Display and edit in Asia/Jakarta. A supervisor must explain any deadline change.
+- Require a timezone-aware deadline. Display and edit in Asia/Jakarta. A Project Manager must explain any deadline change.
 - A task is overdue when its deadline precedes the current instant and its status is not Done. Derive this condition without storing another status.
 - Confirm deletion before permanently removing a task.
 
 ## Optional project extension
 
-Supervisor review, evidence, task discussion, progress tracking and extension requests were approved after MVP integration. These are project enhancements, separate from the company chatbot bonus. The supervisor demo exercises the original CRUD acceptance criteria.
+Project Manager review, evidence, task discussion, progress tracking and extension requests were approved after MVP integration. These are project enhancements, separate from the company chatbot bonus. The Project Manager demo exercises the original CRUD acceptance criteria.
 
 ## Scope boundaries
 

@@ -40,7 +40,7 @@ Return 401 for invalid credentials or sessions, 403 for rejected origins, 404 fo
 {"message":"Check the highlighted fields.","fields":{"assignee_id":"Select an existing user."}}
 ```
 
-Test authentication against AC-01–05, tasks against AC-06–15, assignment against AC-16–20 and quality against AC-21–27. Use the supervisor account for full CRUD.
+Test authentication against AC-01–05, tasks against AC-06–15, assignment against AC-16–20 and quality against AC-21–27. Use the Project Manager account for full CRUD.
 
 ## Endpoint examples and validation
 
@@ -62,24 +62,24 @@ IDs must be positive integers. Trim and normalize email, preserve password input
 
 ## Collaboration extension
 
-All authenticated users see basic tasks and the assignee list. Users include role (supervisor or member). Supervisors create, edit, reassign and delete tasks. Assigned members may PATCH only status. Direct deadline changes require deadline_reason. Existing timestamps are returned as ISO instants. The UI shows WIB, flags unfinished tasks due within 24 hours and distinguishes overdue work. Other members cannot read private collaboration data.
+All authenticated users see basic tasks and the assignee list. Users include role (`project_manager` or `member`). Project Managers create, edit, reassign and delete tasks. Assigned members may PATCH only status. Direct deadline changes require deadline_reason. Existing timestamps are returned as ISO instants. The UI shows WIB, flags unfinished tasks due within 24 hours and distinguishes overdue work. Other members cannot read private collaboration data.
 
-Every path below is relative to /api/tasks/{id}. S = supervisor, M = currently assigned member. A successful write returns a message object. Refresh GET /workspace after changes. The [collection](Taskora.postman_collection.json) contains concrete requests and responses for every operation.
+Every path below is relative to /api/tasks/{id}. PM = Project Manager, M = currently assigned member. A successful write returns a message object. Refresh GET /workspace after changes. The [collection](Taskora.postman_collection.json) contains concrete requests and responses for every operation.
 
 | Method | Suffix | Access | Body / successful response |
 | --- | --- | --- | --- |
-| GET | /workspace | S, M | 200 task, subtasks, completed, remaining, percent, requests, files and newest-first events with actor, at, kind and content |
-| POST | /messages | S, M | message → 201 |
+| GET | /workspace | PM, M | 200 task, subtasks, completed, remaining, percent, requests, files and newest-first events with actor, at, kind and content |
+| POST | /messages | PM, M | message → 201 |
 | POST | /notes | M | completed, current, blockers → 201 |
-| POST | /subtasks | S, M | title → 201 |
-| PATCH | /subtasks/{key} | S, M | done (boolean) → 200 |
-| DELETE | /subtasks/{key} | S, M | empty → 200 |
+| POST | /subtasks | PM, M | title → 201 |
+| PATCH | /subtasks/{key} | PM, M | done (boolean) → 200 |
+| DELETE | /subtasks/{key} | PM, M | empty → 200 |
 | POST | /extensions | M | proposed (future timestamp after deadline), reason → 201 |
-| PATCH | /extensions/{key} | S | decision approved or rejected → 200 |
+| PATCH | /extensions/{key} | PM | decision approved or rejected → 200 |
 | POST | /evidence?name=proof.png | M | raw image/png, image/jpeg or application/pdf → 201 |
-| GET | /evidence/{key} | S, M | 200 binary attachment with nosniff |
+| GET | /evidence/{key} | PM, M | 200 binary attachment with nosniff |
 | POST | /submissions | M | {} with new evidence available → 200 |
-| POST | /reviews | S | revision, comment and decision approved or revision_required → 200 |
+| POST | /reviews | PM | revision, comment and decision approved or revision_required → 200 |
 
 Review states are not_submitted, pending_review, revision_required and approved. Reassignment resets review and supersedes pending extensions. The activity feed stores review decisions and progress notes in PostgreSQL. Submission freezes the current evidence revision. The workspace refreshes on open, write or explicit refresh.
 
@@ -101,4 +101,4 @@ Example response for one fictional matching row
 {"answer":"Unfinished: 1.\n#12 Review login ? 01/01/2031 15:00 WIB","summary":"Unfinished: 1.","cards":[{"id":12,"title":"Review login","status":"todo","deadline":"2031-01-01T15:00:00+07:00","assignee":"Jessica","assignee_id":1,"progress":null,"review":null}],"context":{"person_id":1,"task_id":null,"kind":"unfinished"}}
 ```
 
-Plain text answers are always present. Cards contain typed task references. A null percentage is unknown. Restricted or empty results omit private cards. Members can query shared task fields, with private projections scoped to assigned tasks. Team workload requires a supervisor. Unsupported questions, clarification and read-only guidance return 200. Authentication, origin, media type, validation, rate limit and provider failures return 401, 403, 415, 422, 429 and 503 respectively. Postman examples run after login with local Ollama available.
+Plain text answers are always present. Cards contain typed task references. A null percentage is unknown. Restricted or empty results omit private cards. Members can query shared task fields, with private projections scoped to assigned tasks. Team workload requires a Project Manager. Unsupported questions, clarification and read-only guidance return 200. Authentication, origin, media type, validation, rate limit and provider failures return 401, 403, 415, 422, 429 and 503 respectively. Postman examples run after login with local Ollama available.

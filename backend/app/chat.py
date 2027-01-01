@@ -121,7 +121,7 @@ def identify(db, q, intent, kind, actor_id, context):
     if names:
         result.person_id = names[0]
     elif (intent.person and intent.person.casefold() in q.casefold()
-          and intent.person.lower() not in ("team", "tim", "all", "everyone", "saya", "me", "members", "supervisor", "my", "i", "the team", "member", "user", "you", "them")) or re.search(
+          and intent.person.lower() not in ("team", "tim", "all", "everyone", "saya", "me", "members", "project manager", "project_manager", "my", "i", "the team", "member", "user", "you", "them")) or re.search(
             r"(?:assigned to|dikerjakan oleh|milik|dikerjakan|tugas|tasks for)\s+(?!yang\b|hari\b|selesai\b|besok\b|tersebut\b|tim\b)[A-Z][a-z]+[?.!]*$", q):
         if not follow and kind not in WORKLOAD:
             return Answer(answer="Unknown team member. Please check the name.")
@@ -151,8 +151,8 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
     now = datetime.now(WIB)
     query = select(Task, User.name).join(Task.assignee)
     if kind in PRIVATE:
-        supervisor = db.scalar(select(User.role).where(User.id == actor_id)) == "supervisor"
-        if not supervisor:
+        project_manager = db.scalar(select(User.role).where(User.id == actor_id)) == "project_manager"
+        if not project_manager:
             query = query.where(Task.assignee_id == actor_id)
         query = query.with_for_update(read=True, of=Task)
     else:
@@ -160,8 +160,8 @@ def chat(data: Question, db: Db, actor: Actor) -> Answer:
         if kind == "details":
             columns.append(Task.description)
         query = query.options(load_only(*columns))
-    if kind in WORKLOAD and db.scalar(select(User.role).where(User.id == actor_id)) != "supervisor":
-        return Answer(answer="Team workload reports require supervisor access.")
+    if kind in WORKLOAD and db.scalar(select(User.role).where(User.id == actor_id)) != "project_manager":
+        return Answer(answer="Team workload reports require Project Manager access.")
     if ctx.person_id and kind not in WORKLOAD:
         query = query.where(Task.assignee_id == ctx.person_id)
     if ctx.task_id:

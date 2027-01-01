@@ -8,14 +8,14 @@ from sqlalchemy import select
 from app.auth import Db
 from app.models import Event, Evidence, Extension, Subtask, Task, User
 from app.schemas import AssigneeId, Deadline, Input, TaskOut, Text, UserOut
-from app.tasks import Actor, TaskId, change_deadline, find_task, record, require, supervisor
+from app.tasks import Actor, TaskId, change_deadline, find_task, record, require, project_manager
 
 router = APIRouter(prefix="/tasks/{id}", tags=["collaboration"])
 
 
 def access(id: TaskId, actor: Actor, db: Db):
     task = find_task(db, id, True)
-    require(actor.role == "supervisor" or actor.id == task.assignee_id)
+    require(actor.role == "project_manager" or actor.id == task.assignee_id)
     return task
 
 
@@ -137,7 +137,7 @@ def propose(data: Proposal, task: Work, actor: Actor, db: Db):
 
 @router.patch("/extensions/{key}")
 def decide(key: TaskId, data: Decision, task: Work, actor: Actor, db: Db):
-    supervisor(actor)
+    project_manager(actor)
     req = child(db, Extension, task, key)
     require(req.decision == "pending", "Request already resolved.", 409)
     req.decision, req.reviewer_id = data.decision, actor.id
@@ -169,7 +169,7 @@ def submit(task: Work, actor: Actor, db: Db):
 
 @router.post("/reviews")
 def review(data: Review, task: Work, actor: Actor, db: Db):
-    supervisor(actor)
+    project_manager(actor)
     require(task.review_status == "pending_review" and task.revision == data.revision,
             "Submission changed. Refresh the workspace.", 409)
     task.review_status = data.decision

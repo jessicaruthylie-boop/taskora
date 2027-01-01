@@ -19,8 +19,8 @@ def require(condition, message="Not authorized for this task.", code=403):
         raise HTTPException(code, message)
 
 
-def supervisor(actor):
-    require(actor.role == "supervisor", "Supervisor access required.")
+def project_manager(actor):
+    require(actor.role == "project_manager", "Project Manager access required.")
 
 
 def find_task(db, task_id, lock=False):
@@ -77,7 +77,7 @@ def assignee(db, user_id):
 
 @router.post("/tasks", status_code=201)
 def create_task(data: TaskCreate, db: Db, actor: Actor) -> TaskOut:
-    supervisor(actor)
+    project_manager(actor)
     user = assignee(db, data.assignee_id)
     task = Task(**data.model_dump())
     db.add(task)
@@ -93,7 +93,7 @@ def create_task(data: TaskCreate, db: Db, actor: Actor) -> TaskOut:
 def update_task(id: TaskId, data: TaskPatch, db: Db, actor: Actor) -> TaskOut:
     task = find_task(db, id, True)
     values = data.model_dump(exclude_unset=True)
-    if actor.role != "supervisor":
+    if actor.role != "project_manager":
         require(task.assignee_id == actor.id and set(values) == {"status"})
     reason = values.pop("deadline_reason", None)
     require(values, "Provide a task field.", 422)
@@ -120,6 +120,6 @@ def update_task(id: TaskId, data: TaskPatch, db: Db, actor: Actor) -> TaskOut:
 
 @router.delete("/tasks/{id}", status_code=204)
 def delete_task(id: TaskId, db: Db, actor: Actor):
-    supervisor(actor)
+    project_manager(actor)
     db.delete(find_task(db, id, True))
     db.commit()

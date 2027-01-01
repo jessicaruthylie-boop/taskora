@@ -22,7 +22,7 @@ const personal = [
   ["My assignments", "What tasks are assigned to me?"],
   ["Overdue tasks", "Which of my tasks are overdue?"],
   ["Open subtasks", "What subtasks have I not completed?"],
-  ["Latest feedback", "What is my latest supervisor feedback?"],
+  ["Latest feedback", "What is my latest Project Manager feedback?"],
   ["Weekly recap", "Summarize my progress this week."],
 ];
 const shared = [

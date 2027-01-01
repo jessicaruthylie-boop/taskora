@@ -8,13 +8,13 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-314F70?logo=postgresql&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-optional-405B36?logo=ollama&logoColor=white)
 
-Taskora is a shared task manager built for the PT Moonlay Technologies developer internship test. Supervisors assign work and review submissions. Members track progress, request more time and share evidence in the same workspace.
+Taskora is a shared task manager built for the PT Moonlay Technologies developer internship test. Project Managers assign work and review submissions. Members track progress, request more time and share evidence in the same workspace.
 
 [Install locally](#local-setup) &middot; [Demo accounts](#demo-access) &middot; [Try the workflow](#collaboration-walkthrough) &middot; [Test the API](#backend-authentication-and-api-testing) &middot; [Ask Taskora](#ask-taskora)
 
 ## Application preview
 
-![Supervisor dashboard showing team progress, assignees, task statuses and deadlines](docs/images/dashboard.png)
+![Project Manager dashboard showing team progress, assignees, task statuses and deadlines](docs/images/dashboard.png)
 
 <details>
 <summary>View sign-in, task details and the AI assistant</summary>
@@ -39,7 +39,7 @@ Screenshots use synthetic data. A fresh installation seeds demo accounts. Create
 
 | Area | What you can do |
 | --- | --- |
-| Core task management | Sign in as a supervisor to create, edit and delete tasks. Choose an assignee from the user API and move tasks from To do through In progress to Done. |
+| Core task management | Sign in as a Project Manager to create, edit and delete tasks. Choose an assignee from the user API and move tasks from To do through In progress to Done. |
 | Shared dashboard | Search by title or assignee, filter by status and see team progress and overdue work. |
 | Collaboration | Track subtasks, discuss work, request deadline extensions and review the activity timeline. |
 | Evidence and review | Submit files for approval or revision. Review status stays separate from task status. |
@@ -88,20 +88,20 @@ If the Python launcher is unavailable, use the full path to your Python executab
 
 The helper creates a dedicated taskora_app login, the taskora database and a private backend/.env with randomly generated credentials. It stops if the file, database or role already exists. Never commit or share that file.
 
-**Existing development database.** Skip the helper. Use [backend/.env.example](backend/.env.example) as a template only if you have no local .env. Set DATABASE_URL to a dedicated PostgreSQL database, generate a JWT_SECRET with at least 32 random bytes and choose distinct SUPERVISOR_PASSWORD and DEMO_PASSWORD values. Back up existing data before migrating. Changing .env does not reset existing password hashes.
+**Existing development database.** Before upgrading from revision 0003, rename the manager password key in backend/.env to PROJECT_MANAGER_PASSWORD without changing its value. Migration 0004 updates the demo login to projectmanager@taskora.com while retaining its password and task assignments. Skip the helper. Use [backend/.env.example](backend/.env.example) as a template only if you have no local .env. Set DATABASE_URL to a dedicated PostgreSQL database, generate a JWT_SECRET with at least 32 random bytes and choose distinct PROJECT_MANAGER_PASSWORD and DEMO_PASSWORD values. Back up existing data before migrating. Changing .env does not reset existing password hashes.
 
 ### Set demo passwords before the first seed
 
 For a fresh local review database, replace these two entries in `backend/.env` after setup. Leave `JESSICA_PASSWORD` unset. Keep the generated `DATABASE_URL` and `JWT_SECRET` unchanged.
 
 ```dotenv
-SUPERVISOR_PASSWORD=123456
+PROJECT_MANAGER_PASSWORD=123456
 DEMO_PASSWORD=12345
 ```
 
 These public examples are for a disposable local demo only. Never use them on a shared or deployed server. If you keep the generated passwords, use those for login and Postman instead.
 
-**Both paths.** Apply the three Alembic migrations and seed the demo accounts. Seeding preserves accounts that already exist.
+**Both paths.** Apply the four Alembic migrations and seed the demo accounts. Seeding preserves accounts that already exist.
 
 ```powershell
 Push-Location backend
@@ -113,13 +113,13 @@ Pop-Location
 
 ### Demo access
 
-After [starting both services](#start-both-services), open [Sign in](http://localhost:3000/login). Use the email as the username. Start with **Supervisor** to test all task operations.
+After [starting both services](#start-both-services), open [Sign in](http://localhost:3000/login). Use the email as the username. Start with **Project Manager** to test all task operations.
 
 These passwords work only if you [set the demo passwords](#set-demo-passwords-before-the-first-seed) before creating the accounts. Existing accounts retain their original passwords.
 
 | Email | Position | Access | Demo password |
 | --- | --- | --- | --- |
-| `supervisor@taskora.com` | Project Manager | Supervisor | `123456` |
+| `projectmanager@taskora.com` | Project Manager | Project Manager | `123456` |
 | `jessica@taskora.com` | Frontend Developer | Member | `12345` |
 | `nia@taskora.com` | QA Engineer | Member | `12345` |
 | `raka@taskora.com` | Backend Developer | Member | `12345` |
@@ -146,11 +146,11 @@ APP_ORIGIN defaults to http://localhost:3000 without a trailing slash. The defau
 
 ## Collaboration walkthrough
 
-1. Sign in as supervisor. Select **New task**, enter a title and description, select Jessica and set a future deadline in WIB. Edit the description, change the status and reload to check persistence.
+1. Sign in as Project Manager. Select **New task**, enter a title and description, select Jessica and set a future deadline in WIB. Edit the description, change the status and reload to check persistence.
 2. In a separate private window, sign in as Jessica. Open the task title. Request an extension, add a checklist item, post progress or exchange comments.
 3. Upload a PNG, JPEG or PDF of at most 5 MiB in Evidence. Explicitly submit it for review. Upload alone never marks work Done.
-4. Refresh the supervisor workspace. Decide the extension, review the submission and check Activity. Revision requests require new evidence. Review approval and task status are independent.
-5. A different member can still see basic shared details but cannot read the private collaboration records. Use the supervisor account to cancel or confirm deletion of the demo task.
+4. Refresh the Project Manager workspace. Decide the extension, review the submission and check Activity. Revision requests require new evidence. Review approval and task status are independent.
+5. A different member can still see basic shared details but cannot read the private collaboration records. Use the Project Manager account to cancel or confirm deletion of the demo task.
 
 ## Backend authentication and API testing
 
@@ -162,10 +162,10 @@ Open the collection's **Variables** tab. The login requests already include the 
 | --- | --- |
 | baseUrl | http://localhost:3000/api |
 | origin | http://localhost:3000 |
-| supervisorPassword | `123456` |
+| projectManagerPassword | `123456` |
 | demoPassword | `12345` |
 
-For custom credentials, enter the supervisor's actual password for `supervisorPassword` and Jessica's for `demoPassword`. On first seed, Jessica uses `JESSICA_PASSWORD` if set, otherwise `DEMO_PASSWORD`.
+For custom credentials, enter the Project Manager's actual password for `projectManagerPassword` and Jessica's for `demoPassword`. On first seed, Jessica uses `JESSICA_PASSWORD` if set, otherwise `DEMO_PASSWORD`.
 
 In **Upload > Body > binary**, select the included `docs/taskora-erd.png` as a sample file. Start Ollama for the four assistant requests or skip those requests for core-only verification. Run in order against a development database. The collection creates and removes a sample task. The final 401 after logout is expected. The assistant follow-up consumes a temporary collection variable from the previous request.
 
@@ -188,7 +188,7 @@ See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md) and [verifi
 
 ## Ask Taskora
 
-The optional assistant uses [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) through the local [Ollama chat API](https://docs.ollama.com/api/chat). No cloud key is required. Run the backend migration through revision 0003 with `alembic upgrade head` and seed the demo accounts with `python -m app.seed` from the configured backend environment. The rest of Taskora runs independently.
+The optional assistant uses [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) through the local [Ollama chat API](https://docs.ollama.com/api/chat). No cloud key is required. Run the backend migration through revision 0004 with `alembic upgrade head` and seed the demo accounts with `python -m app.seed` from the configured backend environment. The rest of Taskora runs independently.
 
 ### Local setup
 
@@ -235,7 +235,7 @@ Use the existing backend environment settings shown in `backend/.env.example`. T
 | Ringkas diskusi pada task #12 | Summarize the discussion on task #12 |
 | Buat laporan mingguan | Summarize my progress this week. |
 
-Use an existing title or ID. Duplicate titles require an ID. Supervisors can ask about team workload, approvals, deadline requests, evidence and private activity. Members see the shared general task list and can retrieve collaboration data only for their current assignments. The job position is informational. Role checks use the stored system role. Attachments are metadata only. The assistant does not inspect file contents. No action in the chat changes a task.
+Use an existing title or ID. Duplicate titles require an ID. Project Managers can ask about team workload, approvals, deadline requests, evidence and private activity. Members see the shared general task list and can retrieve collaboration data only for their current assignments. The job position is informational. Role checks use the stored system role. Attachments are metadata only. The assistant does not inspect file contents. No action in the chat changes a task.
 
 ### Limits
 

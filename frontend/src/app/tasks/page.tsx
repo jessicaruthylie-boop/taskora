@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel } from "@/lib/api";
 import { Metric, Toast, TaskSkeleton } from "@/components/task-feedback";
 import "./feedback.css";
 import { notifySessionChange, useSessionSync } from "@/lib/session";
@@ -224,7 +225,7 @@ export default function Workspace() {
     setItems((old) => old?.map((t) => (t.id === task.id ? task : t)));
     setView((old) => (old?.task?.id === task.id ? { ...old, task } : old));
   }, []);
-  const manager = me?.role === "supervisor";
+  const manager = me?.role === "project_manager";
   const [, tick] = useState(0);
   useEffect(() => {
     const timer = window.setInterval(() => tick((n) => n + 1), 60000);
@@ -295,7 +296,7 @@ export default function Workspace() {
             }
           >
             <Menu.Label>
-              {me.name} · {me.role}
+              {me.name} · {roleLabel(me.role)}
             </Menu.Label>
             <Menu.Item
               disabled={busy}
@@ -669,7 +670,7 @@ export default function Workspace() {
                     </option>
                     {people.map((n) => (
                       <option key={n.id} value={n.id}>
-                        {n.name} ({n.role})
+                        {n.name} ({roleLabel(n.role)})
                       </option>
                     ))}
                   </select>

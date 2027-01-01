@@ -14,7 +14,7 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "supervisorPassword",
+      "key": "projectManagerPassword",
       "value": ""
     },
     {
@@ -124,13 +124,13 @@
       ]
     },
     {
-      "name": "Supervisor login",
+      "name": "Project Manager login",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"supervisor@taskora.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+          "raw": "{\n  \"email\": \"projectmanager@taskora.com\",\n  \"password\": \"{{projectManagerPassword}}\"\n}"
         },
         "header": [
           {
@@ -156,13 +156,13 @@
       ],
       "response": [
         {
-          "name": "Supervisor login",
+          "name": "Project Manager login",
           "originalRequest": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"supervisor@taskora.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+              "raw": "{\n  \"email\": \"projectmanager@taskora.com\",\n  \"password\": \"{{projectManagerPassword}}\"\n}"
             },
             "header": [
               {
@@ -183,7 +183,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"project_manager\"\n}"
         }
       ]
     },
@@ -221,7 +221,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"project_manager\"\n}"
         }
       ]
     },
@@ -834,7 +834,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2031-01-02T15:00:00+07:00\",\n    \"review_status\": \"not_submitted\",\n    \"revision\": 0,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Jessica\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [\n    {\n      \"done\": false,\n      \"actor_id\": 1,\n      \"id\": 3,\n      \"title\": \"Check login\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:32.975704+07:00\"\n    }\n  ],\n  \"completed\": 0,\n  \"remaining\": 1,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"pending\",\n      \"decided_at\": null,\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": null,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [],\n  \"events\": [\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Jessica\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    }\n  ]\n}"
+          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2031-01-02T15:00:00+07:00\",\n    \"review_status\": \"not_submitted\",\n    \"revision\": 0,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Jessica\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [\n    {\n      \"done\": false,\n      \"actor_id\": 1,\n      \"id\": 3,\n      \"title\": \"Check login\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:32.975704+07:00\"\n    }\n  ],\n  \"completed\": 0,\n  \"remaining\": 1,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"pending\",\n      \"decided_at\": null,\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": null,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [],\n  \"events\": [\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Jessica\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    }\n  ]\n}"
         }
       ]
     },
@@ -1085,13 +1085,13 @@
       ]
     },
     {
-      "name": "Supervisor login",
+      "name": "Project Manager login",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"supervisor@taskora.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+          "raw": "{\n  \"email\": \"projectmanager@taskora.com\",\n  \"password\": \"{{projectManagerPassword}}\"\n}"
         },
         "header": [
           {
@@ -1117,13 +1117,13 @@
       ],
       "response": [
         {
-          "name": "Supervisor login",
+          "name": "Project Manager login",
           "originalRequest": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"supervisor@taskora.com\",\n  \"password\": \"{{supervisorPassword}}\"\n}"
+              "raw": "{\n  \"email\": \"projectmanager@taskora.com\",\n  \"password\": \"{{projectManagerPassword}}\"\n}"
             },
             "header": [
               {
@@ -1144,7 +1144,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"supervisor\"\n}"
+          "body": "{\n  \"id\": 7,\n  \"name\": \"Dina Pratama\",\n  \"role\": \"project_manager\"\n}"
         }
       ]
     },
@@ -1312,7 +1312,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2099-01-04T15:00:00+07:00\",\n    \"review_status\": \"pending_review\",\n    \"revision\": 1,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Jessica\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [],\n  \"completed\": 0,\n  \"remaining\": 0,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"approved\",\n      \"decided_at\": \"2026-12-31T06:56:33.394888+07:00\",\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": 7,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [\n    {\n      \"id\": 5,\n      \"name\": \"proof.png\",\n      \"media\": \"image/png\",\n      \"preview\": \"\",\n      \"revision\": 1,\n      \"actor_id\": 1\n    }\n  ],\n  \"events\": [\n    {\n      \"id\": 52,\n      \"kind\": \"Extension approved\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 51,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-02T15:00:00+07:00\",\n        \"deadline\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 50,\n      \"kind\": \"Comment\",\n      \"content\": {\n        \"message\": \"Thanks for the update\"\n      },\n      \"at\": \"2026-12-31T06:56:33.367415+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 49,\n      \"kind\": \"Work submitted\",\n      \"content\": {\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.205435+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 48,\n      \"kind\": \"Evidence uploaded\",\n      \"content\": {\n        \"name\": \"proof.png\",\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.150361+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 47,\n      \"kind\": \"Subtask removed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.107608+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 46,\n      \"kind\": \"Subtask completed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.085321+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Jessica\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"supervisor\"\n      }\n    }\n  ]\n}"
+          "body": "{\n  \"task\": {\n    \"id\": 48,\n    \"title\": \"Review prototype\",\n    \"description\": \"Check the new layout\",\n    \"status\": \"in_progress\",\n    \"deadline\": \"2099-01-04T15:00:00+07:00\",\n    \"review_status\": \"pending_review\",\n    \"revision\": 1,\n    \"assignee\": {\n      \"id\": 1,\n      \"name\": \"Jessica\",\n      \"role\": \"member\"\n    }\n  },\n  \"subtasks\": [],\n  \"completed\": 0,\n  \"remaining\": 0,\n  \"percent\": 0,\n  \"requests\": [\n    {\n      \"decision\": \"approved\",\n      \"decided_at\": \"2026-12-31T06:56:33.394888+07:00\",\n      \"reason\": \"Need another check\",\n      \"task_id\": 48,\n      \"created_at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"reviewer_id\": 7,\n      \"proposed\": \"2099-01-04T15:00:00+07:00\",\n      \"id\": 3,\n      \"actor_id\": 1\n    }\n  ],\n  \"files\": [\n    {\n      \"id\": 5,\n      \"name\": \"proof.png\",\n      \"media\": \"image/png\",\n      \"preview\": \"\",\n      \"revision\": 1,\n      \"actor_id\": 1\n    }\n  ],\n  \"events\": [\n    {\n      \"id\": 52,\n      \"kind\": \"Extension approved\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    },\n    {\n      \"id\": 51,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-02T15:00:00+07:00\",\n        \"deadline\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.390358+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    },\n    {\n      \"id\": 50,\n      \"kind\": \"Comment\",\n      \"content\": {\n        \"message\": \"Thanks for the update\"\n      },\n      \"at\": \"2026-12-31T06:56:33.367415+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    },\n    {\n      \"id\": 49,\n      \"kind\": \"Work submitted\",\n      \"content\": {\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.205435+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 48,\n      \"kind\": \"Evidence uploaded\",\n      \"content\": {\n        \"name\": \"proof.png\",\n        \"revision\": 1\n      },\n      \"at\": \"2026-12-31T06:56:33.150361+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 47,\n      \"kind\": \"Subtask removed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.107608+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 46,\n      \"kind\": \"Subtask completed\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:33.085321+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 45,\n      \"kind\": \"Extension requested\",\n      \"content\": {\n        \"request\": 3,\n        \"proposed\": \"2099-01-04T15:00:00+07:00\",\n        \"reason\": \"Need another check\"\n      },\n      \"at\": \"2026-12-31T06:56:33.011728+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 44,\n      \"kind\": \"Progress note\",\n      \"content\": {\n        \"completed\": \"Wireframe\",\n        \"current\": \"QA\",\n        \"blockers\": \"None\"\n      },\n      \"at\": \"2026-12-31T06:56:32.995692+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 43,\n      \"kind\": \"Subtask added\",\n      \"content\": {\n        \"title\": \"Check login\"\n      },\n      \"at\": \"2026-12-31T06:56:32.975704+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 42,\n      \"kind\": \"Status changed\",\n      \"content\": {\n        \"previous\": \"todo\",\n        \"status\": \"in_progress\"\n      },\n      \"at\": \"2026-12-31T06:56:32.933699+07:00\",\n      \"actor\": {\n        \"id\": 1,\n        \"name\": \"Jessica\",\n        \"role\": \"member\"\n      }\n    },\n    {\n      \"id\": 41,\n      \"kind\": \"Deadline changed\",\n      \"content\": {\n        \"previous\": \"2031-01-01T15:00:00+07:00\",\n        \"deadline\": \"2031-01-02T15:00:00+07:00\",\n        \"reason\": \"Team availability\"\n      },\n      \"at\": \"2026-12-31T06:56:32.797004+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    },\n    {\n      \"id\": 40,\n      \"kind\": \"Task assigned\",\n      \"content\": {\n        \"assignee\": \"Jessica\",\n        \"deadline\": \"2031-01-01T15:00:00+07:00\",\n        \"status\": \"todo\"\n      },\n      \"at\": \"2026-12-31T06:56:32.713261+07:00\",\n      \"actor\": {\n        \"id\": 7,\n        \"name\": \"Dina Pratama\",\n        \"role\": \"project_manager\"\n      }\n    }\n  ]\n}"
         }
       ]
     },

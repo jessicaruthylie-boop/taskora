@@ -104,13 +104,13 @@ Available statuses are Pending, In Progress, Awaiting Review, Completed, Skipped
 
 **Implemented** · The original technical test does not require this extension.
 
-1. Add a constrained users.role and a separate supervisor demo account. Keep all tasks visible in the shared list. Require a supervisor for assignment, deadline changes, task creation and deletion. Allow members to update only their own assigned work. Verify identity and role from the authenticated database user on every write and attachment read.
+1. Add a constrained users.role and a separate Project Manager demo account. Keep all tasks visible in the shared list. Require a Project Manager for assignment, deadline changes, task creation and deletion. Allow members to update only their own assigned work. Verify identity and role from the authenticated database user on every write and attachment read.
 2. Add task_events (task, actor, event type, payload, timestamp) in the same transaction as each change. Reuse events for discussion and progress notes. Resolve names and initial avatars from users. Preserve the role at event time. Do not invent historical actors.
 3. Convert deadline dates to the end of their local day in Asia/Jakarta using Alembic and timestamptz. Add deadline_requests with proposed time, reason, decision and reviewer. Serialize decisions, reject stale requests and record old and new values. Derive overdue and upcoming labels from current time.
 4. Add subtasks. Derive percentage from completed and total counts. Show an empty checklist when there are no subtasks. Notes capture completed work, current work and blockers.
 5. Add evidence and reviews. Use bounded private PostgreSQL binary storage for small validated images and PDFs. Check ownership before preview or download. Separate upload from submission and keep task status independent of review status. Associate reviews with a submission version to prevent stale approvals.
 6. Use /api/tasks/{id} subresources for activity, discussion, progress notes, subtasks, extension requests, evidence, submissions and reviews. Use ordinary HTTP. Keep the Aurora header and put Overview, Progress, Evidence, Discussion and Activity inside task details.
-7. Test supervisor CRUD, assigned member access, unrelated member denial, deadlines, duplicate decisions, file validation and review transitions. Synchronize the ERD, DBML, API examples and Postman Collection with the implemented schema.
+7. Test Project Manager CRUD, assigned member access, unrelated member denial, deadlines, duplicate decisions, file validation and review transitions. Synchronize the ERD, DBML, API examples and Postman Collection with the implemented schema.
 
 Verified with eight backend tests, 29 HTTP requests covering 23 operations and Edge checks on mobile and desktop. Postman desktop import remains unverified. Recheck the six-table ERD in an online diagram editor before final submission.
 
@@ -152,4 +152,4 @@ Confirm that core acceptance criteria pass, PostgreSQL data persists, every endp
 
 Implemented task loading placeholders, animated progress metrics, completion feedback and dismissible notifications. Tabs recheck the current session after login or logout without exchanging credentials. Use separate browser profiles for simultaneous roles.
 
-QA verified a production build, a task completion, reduced motion on a narrow viewport and supervisor-to-member session changes across two Chrome tabs.
+QA verified a production build, a task completion, reduced motion on a narrow viewport and Project Manager-to-member session changes across two Chrome tabs.

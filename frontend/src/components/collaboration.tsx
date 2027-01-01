@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel } from "@/lib/api";
 import { useEffect, useState, type FormEvent } from "react";
 import { RefreshCw, X, CalendarDays, UserRound, CircleDot, ClipboardCheck } from "lucide-react";
 import {
@@ -72,7 +73,7 @@ function History({ events }: { events: Log[] }) {
                 .join("")}
             </span>
             <strong>{e.actor.name}</strong>
-            <span className="capitalize">{e.actor.role}</span>
+            <span className="capitalize">{roleLabel(e.actor.role)}</span>
             <time>{formatTime(e.at)}</time>
           </div>
           <strong>{e.kind}</strong>
@@ -170,7 +171,7 @@ export function Collaboration({
   const [busy, lock] = useState(false);
   const [refresh, reload] = useState(0);
   const path = "/tasks/" + task.id;
-  const manager = me.role === "supervisor";
+  const manager = me.role === "project_manager";
   useEffect(() => {
     const controller = new AbortController();
     api

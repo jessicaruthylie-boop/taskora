@@ -7,7 +7,11 @@ export const codes = {
   "In progress": "in_progress",
   Done: "done",
 } as const;
-export type User = { id: number; name: string; role: "member" | "supervisor" };
+export function roleLabel(role: User["role"]) {
+  return role === "project_manager" ? "Project Manager" : "Member";
+}
+
+export type User = { id: number; name: string; role: "member" | "project_manager" };
 export type TaskResponse = {
   id: number;
   title: string;
