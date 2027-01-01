@@ -90,6 +90,17 @@ The helper creates a dedicated taskora_app login, the taskora database and a pri
 
 **Existing development database.** Skip the helper. Use [backend/.env.example](backend/.env.example) as a template only if you have no local .env. Set DATABASE_URL to a dedicated PostgreSQL database, generate a JWT_SECRET with at least 32 random bytes and choose distinct SUPERVISOR_PASSWORD and DEMO_PASSWORD values. Back up existing data before migrating. Changing .env does not reset existing password hashes.
 
+### Set demo passwords before the first seed
+
+For a fresh local review database, replace these two entries in `backend/.env` after setup. Leave `JESSICA_PASSWORD` unset. Keep the generated `DATABASE_URL` and `JWT_SECRET` unchanged.
+
+```dotenv
+SUPERVISOR_PASSWORD=Taskora-Review-01
+DEMO_PASSWORD=Taskora-Member-02
+```
+
+These public examples are for a disposable local demo only. Never use them on a shared or deployed server. If you keep the generated passwords, use those for login and Postman instead.
+
 **Both paths.** Apply the three Alembic migrations and seed the demo accounts. Seeding preserves accounts that already exist.
 
 ```powershell
@@ -102,14 +113,16 @@ Pop-Location
 
 ### Demo access
 
-Use the value of the named variable in your own backend/.env. The variable name itself is not a password.
+After [starting both services](#start-both-services), open [Sign in](http://localhost:3000/login). Use the email as the username. Start with **Supervisor** to test all task operations.
 
-| Account | Position | Access | Password source on first seed |
+These passwords work only if you [set the demo passwords](#set-demo-passwords-before-the-first-seed) before creating the accounts. Existing accounts retain their original passwords.
+
+| Email | Position | Access | Demo password |
 | --- | --- | --- | --- |
-| supervisor@taskora.com | Project Manager | Supervisor | SUPERVISOR_PASSWORD |
-| jessica@taskora.com | Frontend Developer | Member | JESSICA_PASSWORD if set, otherwise DEMO_PASSWORD |
-| nia@taskora.com | QA Engineer | Member | DEMO_PASSWORD |
-| raka@taskora.com | Backend Developer | Member | DEMO_PASSWORD |
+| `supervisor@taskora.com` | Project Manager | Supervisor | `Taskora-Review-01` |
+| `jessica@taskora.com` | Frontend Developer | Member | `Taskora-Member-02` |
+| `nia@taskora.com` | QA Engineer | Member | `Taskora-Member-02` |
+| `raka@taskora.com` | Backend Developer | Member | `Taskora-Member-02` |
 
 ## Start both services
 
@@ -143,12 +156,16 @@ APP_ORIGIN defaults to http://localhost:3000 without a trailing slash. The defau
 
 Import [Taskora API](docs/Taskora.postman_collection.json) into Postman. Keep both services running and cookies enabled. Set the following collection variables locally. Never export populated secrets or session cookies.
 
-| Variable | Local value |
+Open the collection's **Variables** tab. The login requests already include the email addresses.
+
+| Variable | Local demo value |
 | --- | --- |
 | baseUrl | http://localhost:3000/api |
 | origin | http://localhost:3000 |
-| supervisorPassword | Supervisor password |
-| demoPassword | Jessica's password |
+| supervisorPassword | `Taskora-Review-01` |
+| demoPassword | `Taskora-Member-02` |
+
+For custom credentials, enter the supervisor's actual password for `supervisorPassword` and Jessica's for `demoPassword`. On first seed, Jessica uses `JESSICA_PASSWORD` if set, otherwise `DEMO_PASSWORD`.
 
 In **Upload > Body > binary**, select the included `docs/taskora-erd.png` as a sample file. Start Ollama for the four assistant requests or skip those requests for core-only verification. Run in order against a development database. The collection creates and removes a sample task. The final 401 after logout is expected. The assistant follow-up consumes a temporary collection variable from the previous request.
 
