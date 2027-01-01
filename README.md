@@ -1,8 +1,51 @@
+![Taskora - Assign tasks, track progress and review work](docs/taskora-banner.svg)
+
 # Taskora
 
-A shared task manager built with Next.js, TypeScript, FastAPI and PostgreSQL for the PT Moonlay Technologies developer internship test.
+![Next.js](https://img.shields.io/badge/Next.js-18181B?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-245489?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-00695C?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-314F70?logo=postgresql&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-optional-405B36?logo=ollama&logoColor=white)
 
-**Start with the supervisor account** to exercise all required features. Create a task, choose an assignee from the API, edit its fields, change its status and delete it. All signed-in users see the shared list. Work review and the local AI assistant are optional extensions.
+Taskora is a shared task manager built for the PT Moonlay Technologies developer internship test. Supervisors assign work and review submissions. Members track progress, request more time and share evidence in the same workspace.
+
+[Install locally](#local-setup) &middot; [Demo accounts](#demo-access) &middot; [Try the workflow](#collaboration-walkthrough) &middot; [Test the API](#backend-authentication-and-api-testing) &middot; [Ask Taskora](#ask-taskora)
+
+## Application preview
+
+![Supervisor dashboard showing team progress, assignees, task statuses and deadlines](docs/images/dashboard.png)
+
+<details>
+<summary>View sign-in, task details and the AI assistant</summary>
+
+### Sign in
+
+![Taskora email and password sign-in form](docs/images/login.png)
+
+### Task details
+
+![Task overview with separate task and review statuses and tabs for progress, evidence, discussion and activity](docs/images/workspace.png)
+
+### AI assistant
+
+![Ask Taskora with shortcuts for priorities, overdue tasks and team workload](docs/images/assistant.png)
+
+</details>
+
+Screenshots use synthetic data. A fresh installation seeds demo accounts. Create a task to start exploring.
+
+## Features
+
+| Area | What you can do |
+| --- | --- |
+| Core task management | Sign in as a supervisor to create, edit and delete tasks. Choose an assignee from the user API and move tasks from To do through In progress to Done. |
+| Shared dashboard | Search by title or assignee, filter by status and see team progress and overdue work. |
+| Collaboration | Track subtasks, discuss work, request deadline extensions and review the activity timeline. |
+| Evidence and review | Submit files for approval or revision. Review status stays separate from task status. |
+| Optional local AI | Ask read-only questions in English or Indonesian. The main application works without Ollama. |
+
+## Reviewer resources
 
 | Reviewer resource | Location |
 | --- | --- |
@@ -14,7 +57,16 @@ A shared task manager built with Next.js, TypeScript, FastAPI and PostgreSQL for
 
 ## Local setup
 
-Tested on Windows with PowerShell, Node.js 22.16.0, npm 10.9.2, Python 3.14.3 and PostgreSQL 17. Start PostgreSQL on 127.0.0.1 port 5432 and have the local postgres administrator password available. Run each block from the extracted project root unless stated otherwise. Stop on any error.
+Tested on Windows with PowerShell, Node.js 22.16.0, npm 10.9.2, Python 3.14.3 and PostgreSQL 17. Start PostgreSQL on 127.0.0.1 port 5432 and have the local postgres administrator password available. Clone the repository or extract the source archive. Run each block from the project root unless stated otherwise. Stop on any error.
+
+If you are starting from GitHub, run these commands once.
+
+```powershell
+git clone https://github.com/jessicaruthylie-boop/taskora.git
+Set-Location taskora
+```
+
+Install the backend and frontend dependencies.
 
 ```powershell
 py -3.14 -m venv backend\.venv
@@ -174,3 +226,21 @@ Use an existing title or ID. Duplicate titles require an ID. Supervisors can ask
 - Deadlines use Asia/Jakarta. Weeks start Monday. A seven-day window starts now. Done tasks never count as overdue. An empty checklist has unknown progress. Weekly checklist activity counts completion events, including repeats.
 - Reports combine current status with events since local midnight or Monday. Recommendations use the next 48 hours, late work, recent notes, blockers, checklist completion and reviews. Counts do not measure effort or employee performance. Risk indicators are estimates.
 - Local inference may take longer on first use. The HTTPX timeout is 18 seconds per model call. Check Ollama and retry on 503. A per-process limit allows 30 questions per account in 60 seconds. No distributed quota or automatic refresh is provided. The rest of Taskora remains usable independently.
+
+## Project structure
+
+```text
+frontend/
+  src/app/          Next.js routes and global styles
+  src/components/   Shared UI, collaboration workspace and assistant
+  src/lib/          API client, session sync and utilities
+backend/
+  app/              FastAPI routes, SQLAlchemy models and demo seed
+  alembic/          PostgreSQL schema migrations
+  tests/            Backend test suite
+docs/               ERD, API reference, Postman collection and QA notes
+```
+
+## Author
+
+[Jessica Ruth Abigael](https://github.com/jessicaruthylie-boop)
