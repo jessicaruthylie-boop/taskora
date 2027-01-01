@@ -95,8 +95,8 @@ The helper creates a dedicated taskora_app login, the taskora database and a pri
 For a fresh local review database, replace these two entries in `backend/.env` after setup. Leave `JESSICA_PASSWORD` unset. Keep the generated `DATABASE_URL` and `JWT_SECRET` unchanged.
 
 ```dotenv
-SUPERVISOR_PASSWORD=Taskora-Review-01
-DEMO_PASSWORD=Taskora-Member-02
+SUPERVISOR_PASSWORD=123456
+DEMO_PASSWORD=12345
 ```
 
 These public examples are for a disposable local demo only. Never use them on a shared or deployed server. If you keep the generated passwords, use those for login and Postman instead.
@@ -119,10 +119,10 @@ These passwords work only if you [set the demo passwords](#set-demo-passwords-be
 
 | Email | Position | Access | Demo password |
 | --- | --- | --- | --- |
-| `supervisor@taskora.com` | Project Manager | Supervisor | `Taskora-Review-01` |
-| `jessica@taskora.com` | Frontend Developer | Member | `Taskora-Member-02` |
-| `nia@taskora.com` | QA Engineer | Member | `Taskora-Member-02` |
-| `raka@taskora.com` | Backend Developer | Member | `Taskora-Member-02` |
+| `supervisor@taskora.com` | Project Manager | Supervisor | `123456` |
+| `jessica@taskora.com` | Frontend Developer | Member | `12345` |
+| `nia@taskora.com` | QA Engineer | Member | `12345` |
+| `raka@taskora.com` | Backend Developer | Member | `12345` |
 
 ## Start both services
 
@@ -162,8 +162,8 @@ Open the collection's **Variables** tab. The login requests already include the 
 | --- | --- |
 | baseUrl | http://localhost:3000/api |
 | origin | http://localhost:3000 |
-| supervisorPassword | `Taskora-Review-01` |
-| demoPassword | `Taskora-Member-02` |
+| supervisorPassword | `123456` |
+| demoPassword | `12345` |
 
 For custom credentials, enter the supervisor's actual password for `supervisorPassword` and Jessica's for `demoPassword`. On first seed, Jessica uses `JESSICA_PASSWORD` if set, otherwise `DEMO_PASSWORD`.
 
